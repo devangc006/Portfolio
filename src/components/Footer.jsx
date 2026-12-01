@@ -518,7 +518,7 @@ const FOOTER_CSS = `
 }
 `
 
-export default function Footer() {
+export default function Footer({ onNavigate }) {
   const brand = 'DEVANG'
   const shutterAt = 2 // Replaces 'V' in DEVANG with the animated camera shutter!
   const background = 'var(--soft-turquoise)'
@@ -630,17 +630,29 @@ export default function Footer() {
 
   // Links Data
   const portfolioLinks = [
-    { label: 'Live Demos', href: '#work' },
+    { label: 'Live Demos', href: '/works' },
     { label: 'GitHub', href: 'https://github.com/devangc006' },
   ]
 
   const socialLinks = [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/devangc006/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/devang-c-1b8975364' },
     { label: 'Shoot a message', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=devangc006@gmail.com' },
     { label: 'Download CV', href: '/cv/DevangC_CV.pdf' },
   ]
 
   const handleLinkClick = (e, link) => {
+    if (link?.href && link.href.startsWith('/') && !link.href.endsWith('.pdf')) {
+      if (onNavigate) {
+        e.preventDefault()
+        if ((window.location.pathname.replace(/\/+$/, '') || '/') === link.href) {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        } else {
+          onNavigate(link.href)
+        }
+      }
+      return
+    }
+
     if (link?.href && link.href.startsWith('#')) {
       e.preventDefault()
       if (link.href === '#' || link.href === '#top') {

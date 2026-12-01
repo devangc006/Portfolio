@@ -103,14 +103,14 @@ function PortfolioMain() {
         {pathname === '/works' ? (
           <main>
             <WorksPage />
-            <Footer />
+            <Footer onNavigate={navigate} />
           </main>
         ) : (
           <main>
             <Hero />
             <StatStage onNavigate={navigate} />
             <WorkedAt />
-            <Footer />
+            <Footer onNavigate={navigate} />
           </main>
         )}
       </div>

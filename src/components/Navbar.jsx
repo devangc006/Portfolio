@@ -432,7 +432,7 @@ export default function Navbar({ onNavigate }) {
                     GitHub
                   </a>
                   <a
-                    href="https://www.linkedin.com/in/devangc006/"
+                    href="https://www.linkedin.com/in/devang-c-1b8975364"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-link"
