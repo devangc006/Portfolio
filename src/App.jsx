@@ -8,18 +8,13 @@ import { SurfaceToneProvider, useSurfaceTone } from './context/SurfaceToneContex
 import LandscapeNotice from './components/LandscapeNotice'
 import GyroscopeCursor from './components/GyroscopeCursor'
 import Navbar from './components/Navbar'
-import MenuOverlay from './components/MenuOverlay'
 import Hero from './components/Hero'
 import StatStage from './components/StatStage'
 import WorkedAt from './components/WorkedAt'
 import Footer from './components/Footer'
-import CaseStudyModal from './components/CaseStudyModal'
-import WorkGalleryModal from './components/WorkGalleryModal'
 import WorksPage from './components/WorksPage'
 
 function PortfolioMain() {
-  const [activeCaseStudy, setActiveCaseStudy] = useState(null)
-  const [galleryOpen, setGalleryOpen] = useState(false)
   const [pathname, setPathname] = useState(
     window.location.pathname.replace(/\/+$/, '') || '/'
   )
@@ -104,41 +99,20 @@ function PortfolioMain() {
         {/* Sticky Navbar */}
         <Navbar onNavigate={navigate} />
 
-        {/* Slide-out Menu Overlay */}
-        <MenuOverlay />
-
         {/* Main Content Sections */}
         {pathname === '/works' ? (
           <main>
-            <WorksPage onOpenCaseStudy={(id) => setActiveCaseStudy(id)} />
+            <WorksPage />
             <Footer />
           </main>
         ) : (
           <main>
             <Hero />
-            <StatStage
-              onOpenCaseStudy={(id) => setActiveCaseStudy(id)}
-              onOpenGallery={() => setGalleryOpen(true)}
-              onNavigate={navigate}
-            />
+            <StatStage onNavigate={navigate} />
             <WorkedAt />
             <Footer />
           </main>
         )}
-
-        {/* Modals */}
-        <CaseStudyModal
-          caseStudyId={activeCaseStudy}
-          onClose={() => setActiveCaseStudy(null)}
-        />
-        <WorkGalleryModal
-          isOpen={galleryOpen}
-          onClose={() => setGalleryOpen(false)}
-          onSelectCaseStudy={(id) => {
-            setGalleryOpen(false)
-            setActiveCaseStudy(id)
-          }}
-        />
       </div>
     </div>
   )

@@ -1432,12 +1432,6 @@
   --text-black: #070210;
   --primary-green-divider: #8fd92f;
   --background-bg-hover-green: #1c2d06;
-  --grid-edge-inset: 16px;
-}
-@media (min-width: 768px) {
-  :root {
-    --grid-edge-inset: 2rem;
-  }
 }
 @keyframes led-flicker {
   0%,
@@ -1460,14 +1454,6 @@ html,
 html.scroll-locked #scroll-container {
   scrollbar-width: none;
 }
-.boot-cover {
-  z-index: 9998;
-  background: var(--primary-green-neon);
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-}
-:root[data-booted] .boot-cover,
 .landscape-block {
   display: none;
 }

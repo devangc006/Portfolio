@@ -1,6 +1,5 @@
-import React, { useId, useState, useEffect } from 'react'
+import React, { useId, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import SharedGridLines from './SharedGridLines'
 
 const COMPANIES = [
     {
@@ -54,16 +53,6 @@ export default function WorkedAt() {
   const sectionId = useId()
   const prefersReducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState(COMPANIES[0].id)
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   const activeItem = COMPANIES.find((item) => item.id === activeId) || COMPANIES[0]
 
@@ -74,8 +63,6 @@ export default function WorkedAt() {
         aria-labelledby={sectionId}
         className="worked-at relative flex flex-col items-center justify-center w-full min-h-[var(--rb-section-min-h,100vh)] overflow-hidden bg-[#0B0B12] px-4 py-20 sm:px-6 sm:py-24 lg:items-center lg:px-8 lg:py-28"
       >
-        <SharedGridLines hide={isMobile ? [2] : [2, 3, 4, 5]} variant="gradient" />
-
         {/* Section Heading */}
         <div className="worked-at-heading mb-12 sm:mb-16 z-10">
           <span className="worked-at-badge font-heading">I’ve been</span>

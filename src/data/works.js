@@ -1,0 +1,42 @@
+export const WORK_ITEMS = [
+  {
+    id: 'ente-ksrtc',
+    title: 'Ente KSRTC',
+    year: '2026',
+    tag: 'Bus Reservation System',
+    image: '/images/work/ente-ksrtc.png',
+    href: 'https://enteksrtc-4bda.vercel.app/',
+  },
+  {
+    id: 'grandma-remedies',
+    title: "Grandma's Remedies",
+    year: '2025',
+    tag: 'Home Remedies',
+    image: '/images/work/grandma-remedies.png',
+    href: '#grandma',
+  },
+  {
+    id: 'vitalsync',
+    title: 'VitalSync',
+    year: '2026',
+    tag: 'Personal Health & Environment Wellness Recommendation System',
+    image: '/images/work/vitalsync.png',
+    href: '#vitalsync',
+  },
+  {
+    id: 'convergex',
+    title: 'Convergex',
+    year: '2025',
+    tag: 'Social media for various clubs',
+    image: '/images/work/aws-sbg.jpg',
+    href: '#convergex',
+  },
+  {
+    id: 'odoo-hackathon',
+    title: 'Odoo Hackathon',
+    year: '2026',
+    tag: 'Subscription Management System',
+    image: '/images/work/odoo-hackathon.png',
+    href: 'https://huggingface.co/spaces/devangc006/odoo-hackathon',
+  },
+]

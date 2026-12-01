@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import ArrowIcon from './ArrowIcon'
-import { WORK_ITEMS } from './SelectedWork'
+import { WORK_ITEMS } from '../data/works'
 import '../styles/works-page.css'
 
 const VISIBLE_ITEMS = 4
@@ -9,7 +9,7 @@ function formatIndex(index) {
   return String(index + 1).padStart(2, '0')
 }
 
-export default function WorksPage({ onOpenCaseStudy }) {
+export default function WorksPage() {
   const [activeIndex, setActiveIndex] = useState(0)
   const visibleItems = Array.from({ length: VISIBLE_ITEMS }, (_, offset) => (
     WORK_ITEMS[(activeIndex + offset) % WORK_ITEMS.length]
@@ -44,14 +44,7 @@ export default function WorksPage({ onOpenCaseStudy }) {
 
         <div className="works-page__showcase" aria-label="Featured projects">
           {visibleItems.map((item, offset) => {
-            const isCaseStudy = item.tag === 'Case Study'
             const isExternal = item.href.startsWith('http')
-
-            const handleClick = (event) => {
-              if (!isCaseStudy) return
-              event.preventDefault()
-              onOpenCaseStudy(item.id)
-            }
 
             return (
               <article
@@ -61,7 +54,6 @@ export default function WorksPage({ onOpenCaseStudy }) {
               >
                 <a
                   href={item.href}
-                  onClick={handleClick}
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
                   className="works-card__link group"

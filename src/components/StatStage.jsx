@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react'
-import SharedGridLines from './SharedGridLines'
 import VerticalReel, { DEFAULT_ITEMS } from './VerticalReel'
 
 function OdometerDigit({ targetDigit, animated, delay = 0 }) {
@@ -49,20 +48,10 @@ function OdometerValue({ value, suffix = '+', animated }) {
   )
 }
 
-export default function StatStage({ onOpenCaseStudy, onOpenGallery, onNavigate }) {
+export default function StatStage({ onNavigate }) {
   const stageRef = useRef(null)
   const reelRef = useRef(null)
   const [animated, setAnimated] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
-  }, [])
 
   useEffect(() => {
     const el = stageRef.current
@@ -84,12 +73,6 @@ export default function StatStage({ onOpenCaseStudy, onOpenGallery, onNavigate }
   const handleSelect = (selected) => {
     const item = typeof selected === 'number' ? DEFAULT_ITEMS[selected] : selected
     if (!item) return
-    if (item.id === 'skymavis' || item.id === 'opswat') {
-      if (onOpenCaseStudy) {
-        onOpenCaseStudy(item.id)
-        return
-      }
-    }
     if (item.href && item.href.startsWith('http')) {
       window.open(item.href, '_blank', 'noopener,noreferrer')
     } else if (item.href && item.href.startsWith('#')) {
@@ -105,8 +88,6 @@ export default function StatStage({ onOpenCaseStudy, onOpenGallery, onNavigate }
       data-surface="green"
       data-transition="idle"
     >
-      <SharedGridLines hide={isMobile ? [2] : []} fade={[2, 3, 4, 5]} />
-
       <div className="relative z-10 w-full min-h-[90vh] py-16 sm:py-24 flex flex-col justify-center">
         {/* Section Header */}
         <div className="w-full max-w-[1400px] mx-auto mb-8 sm:mb-10 px-4 sm:px-8 text-left">

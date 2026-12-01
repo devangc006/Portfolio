@@ -81,14 +81,14 @@ export function SoundProvider({ children }) {
     window.addEventListener('pointerdown', handleFirstInteraction, { passive: true })
 
     const handlePointerOver = (e) => {
-      const target = e.target.closest('a, button, [data-sfx], .work-card, .worked-at-row')
+      const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
       if (target) {
         playHover()
       }
     }
 
     const handleClick = (e) => {
-      const target = e.target.closest('a, button, [data-sfx], .work-card, .worked-at-row')
+      const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
       if (target) {
         playClick()
       }

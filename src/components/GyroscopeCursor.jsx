@@ -76,7 +76,7 @@ function isElementLight(element) {
   // Direct fast check for known light sections / surface tones in the portfolio
   if (
     element.closest(
-      '[data-surface="green"], [data-surface="light"], .stat-stage, .selected-work-outer, [data-theme="light"]'
+      '[data-surface="green"], [data-surface="light"], .stat-stage, [data-theme="light"]'
     )
   ) {
     // If the element inside is explicitly a dark container/card on hover, check computed color

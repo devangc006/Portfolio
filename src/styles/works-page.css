@@ -64,30 +64,12 @@
   margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.works-page__eyebrow,
 .works-card__category,
 .works-card__year,
 .works-card__index,
 .works-page__count {
   font-family: var(--font-mono, monospace);
   text-transform: uppercase;
-}
-
-.works-page__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: #a4acaa;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-}
-
-.works-page__eyebrow-dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--primary-green-neon, #9df133);
-  box-shadow: 0 0 1rem rgba(157, 241, 51, 0.75);
 }
 
 .works-page__title {
