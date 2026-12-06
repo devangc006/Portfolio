@@ -273,14 +273,63 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
                     aria-pressed={bgVariant === 'autumn'}
                     aria-label={`Switch background theme (current: ${currentBg.label})`}
                     title={`Background: ${currentBg.label} — click to switch`}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#02060c]/45 px-3 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-[#f8fafc] backdrop-blur-md transition-all duration-300 hover:border-white/45 hover:bg-[#02060c]/70 cursor-pointer"
+                    className={`group inline-flex items-center justify-center gap-2 rounded-full border bg-[#02060c]/45 p-2 sm:px-3 sm:py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-[#f8fafc] backdrop-blur-md transition-all duration-300 hover:bg-[#02060c]/70 cursor-pointer ${
+                      bgVariant === 'autumn'
+                        ? 'border-[#ee6b24]/40 hover:border-[#ee6b24]/75'
+                        : 'border-[#64e8ff]/35 hover:border-[#64e8ff]/75'
+                    }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="h-2.5 w-2.5 rounded-full border border-white/40 transition-all duration-300"
-                      style={{ background: currentBg.swatch }}
-                    />
-                    <span>{currentBg.label}</span>
+                      className="relative flex h-4 w-4 shrink-0 items-center justify-center"
+                    >
+                      {/* Moody: Geometric Frost Star / Ice Prism */}
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className={`absolute inset-0 h-4 w-4 transition-all duration-500 ${
+                          bgVariant === 'moody'
+                            ? 'scale-100 rotate-0 opacity-100 text-[#64e8ff] drop-shadow-[0_0_6px_rgba(100,232,255,0.55)]'
+                            : 'scale-50 -rotate-45 opacity-0 text-[#64e8ff]'
+                        }`}
+                      >
+                        <path
+                          d="M8 1.25L9.55 6.45L14.75 8L9.55 9.55L8 14.75L6.45 9.55L1.25 8L6.45 6.45L8 1.25Z"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinejoin="round"
+                        />
+                        <circle cx="8" cy="8" r="1.25" fill="currentColor" />
+                      </svg>
+
+                      {/* Autumn: Warm Ember / Horizon Glow */}
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        className={`absolute inset-0 h-4 w-4 transition-all duration-500 ${
+                          bgVariant === 'autumn'
+                            ? 'scale-100 rotate-0 opacity-100 text-[#ee6b24] drop-shadow-[0_0_6px_rgba(238,107,36,0.6)]'
+                            : 'scale-50 rotate-45 opacity-0 text-[#ee6b24]'
+                        }`}
+                      >
+                        <path
+                          d="M8.35 1.75C8.35 1.75 11.75 4.45 11.75 8.15C11.75 10.75 10.1 12.75 8 12.75C5.9 12.75 4.25 10.75 4.25 8.15C4.25 6.55 5.1 5.05 6.1 4.1C6.05 5.35 6.75 6.15 7.45 6.15C7.15 4.65 7.6 3.05 8.35 1.75Z"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M2.5 14.25H13.5"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+
+                    <span className="hidden sm:inline">{currentBg.label}</span>
                   </button>
                 )}
 
