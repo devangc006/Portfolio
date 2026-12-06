@@ -6,14 +6,14 @@
    ========================================================================== */
 
 .home-hero {
-  background: #0B0B12;
+  background: transparent;
   width: 100%;
   position: relative;
 }
 
 .stat-stage {
   z-index: 30;
-  background: var(--soft-turquoise);
+  background: transparent;
   will-change: transform;
   width: 100%;
   position: relative;
@@ -26,8 +26,7 @@
 }
 
 .worked-at {
-  border-bottom: 1px solid var(--background-stroke-2);
-  background: var(--background-bg-0, #000);
+  background: transparent;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -49,8 +48,8 @@
 }
 
 .worked-at-badge {
-  background: var(--pale-cyan);
-  color: var(--text-black, #070210);
+  background: var(--worked-at-badge-bg, var(--pale-cyan));
+  color: var(--worked-at-hover-ink, var(--text-black, #070210));
   font-family: var(--font-heading);
   letter-spacing: 0.0975rem;
   text-transform: uppercase;
@@ -67,6 +66,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
+  transition: background-color 0.4s ease, color 0.4s ease;
   display: inline-flex;
 }
 
@@ -75,7 +75,8 @@
   font-weight: var(--section-heading-weight);
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: var(--text-white);
+  color: var(--bg-heading-ink, var(--text-white));
+  transition: color 0.6s ease;
   margin: 0;
   font-size: 5rem;
   line-height: 0.8;
@@ -143,6 +144,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
+  transition: color 0.3s ease-out;
   right: 0.5rem;
 }
 
@@ -189,7 +191,7 @@
 
 .worked-at-row-mark {
   font-family: var(--font-mono);
-  color: var(--primary-green-neon);
+  color: var(--worked-at-accent, var(--primary-green-neon));
   flex-shrink: 0;
   font-size: 1.125rem;
   line-height: 1;
@@ -200,14 +202,14 @@
 }
 
 .worked-at-row-button:hover .worked-at-row-bg:after {
-  background: var(--primary-green-neon);
+  background: var(--worked-at-hover-bg, var(--primary-green-neon));
 }
 
 .worked-at-row[data-selected="true"] .worked-at-row-bg:after,
 .worked-at-row[data-selected="true"]
   .worked-at-row-button:hover
   .worked-at-row-bg:after {
-  background: var(--foreground, #fff);
+  background: var(--worked-at-active-bg, var(--foreground, #fff));
 }
 
 .worked-at-row-button:hover .worked-at-row-title,
@@ -220,7 +222,7 @@
 .worked-at-row[data-selected="true"] .worked-at-row-role,
 .worked-at-row-button:hover .worked-at-row-period,
 .worked-at-row[data-selected="true"] .worked-at-row-period {
-  color: var(--text-black, #070210);
+  color: var(--worked-at-hover-ink, var(--text-black, #070210));
 }
 
 .worked-at-crt-rule {
@@ -311,5 +313,81 @@
 @media (min-width: 1025px) {
   .worked-at {
     padding: 2rem;
+  }
+}
+
+/* ==========================================================================
+   Shared Geometric SVG Wordmark (Hero & Footer)
+   ========================================================================== */
+
+.geo-mark {
+  box-sizing: border-box;
+}
+
+.geo-svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  overflow: hidden;
+  fill: var(--geo-mark-ink, #dce6ed);
+  filter: var(--geo-mark-shadow, none);
+  transition: fill 0.6s ease, filter 0.6s ease;
+}
+
+.geo-rise {
+  transition: transform 1.15s cubic-bezier(0.16, 0.84, 0.2, 1) var(--geo-d, 0ms);
+}
+
+.geo-mark[data-in='false'] .geo-rise {
+  transform: translateY(112px);
+}
+
+.geo-g {
+  cursor: pointer;
+}
+
+.geo-flip {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.geo-flip.is-flip {
+  animation: geo-flip 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes geo-flip {
+  0% { transform: scaleY(1); }
+  45% { transform: scaleY(-1); }
+  100% { transform: scaleY(1); }
+}
+
+.geo-half {
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+.geo-g:hover .geo-up {
+  transform: translate(5px, -1.5px);
+}
+
+.geo-g:hover .geo-dn {
+  transform: translate(-5px, 1.5px);
+}
+
+.geo-sh polygon {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-mark .geo-rise,
+  .geo-mark .geo-half,
+  .geo-mark .geo-svg {
+    transition: none !important;
+  }
+  .geo-mark .geo-flip {
+    animation: none !important;
+  }
+  .geo-mark[data-in='false'] .geo-rise {
+    transform: none;
   }
 }

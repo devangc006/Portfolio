@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
-@import "./styles/devang.css";
-@import "./styles/sterling-nav.css";
 
 @theme {
-  --font-display-condensed: 'Anton', 'Impact', 'League Gothic', 'Oswald', sans-serif;
+  --font-heading: 'Rajdhani', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
 }
+
+@import "./styles/devang.css";
+@import "./styles/sterling-nav.css";

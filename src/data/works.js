@@ -40,3 +40,46 @@ export const WORK_ITEMS = [
     href: 'https://huggingface.co/spaces/devangc006/odoo-hackathon',
   },
 ]
+
+export const REEL_ITEMS = [
+  {
+    id: 'ente-ksrtc',
+    src: '/images/work/ente-ksrtc.png',
+    alt: 'Ente KSRTC',
+    title: 'Ente KSRTC',
+    subtitle: 'Bus Reservation System',
+    href: 'https://enteksrtc-4bda.vercel.app/',
+  },
+  {
+    id: 'odoo-hackathon',
+    src: '/images/work/odoo-hackathon.png',
+    alt: 'Odoo Hackathon',
+    title: 'BRIGHTLOOP',
+    subtitle: 'Subscription Management System',
+    href: 'https://huggingface.co/spaces/devangc006/odoo-hackathon',
+  },
+  {
+    id: 'grandma-remedies',
+    src: '/images/work/grandma-remedies.png',
+    alt: "Grandma's Remedies",
+    title: "Grandma's Remedies",
+    subtitle: 'Home Remedies',
+    href: '#grandma',
+  },
+  {
+    id: 'vitalsync',
+    src: '/images/work/vitalsync.png',
+    alt: 'VitalSync',
+    title: 'VitalSync',
+    subtitle: 'Personal Health & Environment Wellness Recommendation System',
+    href: '#vitalsync',
+  },
+  {
+    id: 'convergex',
+    src: '/images/work/aws-sbg.jpg',
+    alt: 'Convergex',
+    title: 'Convergex',
+    subtitle: 'Social media for various clubs',
+    href: '#convergex',
+  },
+]

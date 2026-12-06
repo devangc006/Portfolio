@@ -1,17 +1,16 @@
 import React, { useEffect, useRef, useCallback } from 'react'
 import gsap from 'gsap'
 import { useMenu } from '../context/MenuContext'
-import { useSurfaceTone } from '../context/SurfaceToneContext'
+import { BACKGROUND_VARIANTS } from './DarkMoodyBackground'
 
 const NAV_ITEMS = [
   { id: '2', eyebrow: '01', label: 'About', href: '#hero' },
   { id: '3', eyebrow: '02', label: 'Work', href: '/works' },
 ]
 
-export default function Navbar({ onNavigate }) {
+export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) {
   const containerRef = useRef(null)
   const { isOpen, toggle, close } = useMenu()
-  const { surfaceTone } = useSurfaceTone()
   const isFirstRender = useRef(true)
 
   // ESC key handler
@@ -117,6 +116,7 @@ export default function Navbar({ onNavigate }) {
     // Do not attach hover shapes on touch/mobile devices to avoid sticky states
     if (window.matchMedia('(hover: none)').matches || window.innerWidth < 768) return
 
+    const cleanups = []
     const ctx = gsap.context(() => {
       const items = containerRef.current.querySelectorAll('.menu-list-item[data-shape]')
       const shapesContainer = containerRef.current.querySelector('.ambient-background-shapes')
@@ -160,20 +160,16 @@ export default function Navbar({ onNavigate }) {
 
         item.addEventListener('mouseenter', onEnter)
         item.addEventListener('mouseleave', onLeave)
-        item._cleanup = () => {
+        cleanups.push(() => {
           item.removeEventListener('mouseenter', onEnter)
           item.removeEventListener('mouseleave', onLeave)
-        }
+        })
       })
     }, containerRef)
 
     return () => {
       ctx.revert()
-      if (containerRef.current) {
-        containerRef.current.querySelectorAll('.menu-list-item[data-shape]').forEach((el) => {
-          el._cleanup?.()
-        })
-      }
+      cleanups.forEach((fn) => fn())
     }
   }, [])
 
@@ -223,12 +219,13 @@ export default function Navbar({ onNavigate }) {
     }
   }, [close, onNavigate])
 
-  const activeTone = isOpen ? 'dark' : surfaceTone
+  const currentBg =
+    BACKGROUND_VARIANTS[bgVariant] || BACKGROUND_VARIANTS.moody
 
   return (
     <div ref={containerRef}>
       {/* 1. Kinetic Top Navigation Bar */}
-      <div className="site-header-wrapper" data-tone={activeTone}>
+      <div className="site-header-wrapper" data-tone="dark">
         <header className="header">
           <div className="nav-container">
             <nav className="nav-row">
@@ -266,8 +263,27 @@ export default function Navbar({ onNavigate }) {
                 <span className="logo-text">DEVANG C</span>
               </a>
 
-              {/* Right Side: Kinetic Menu Button */}
+              {/* Right Side: Background Theme Toggle & Kinetic Menu Button */}
               <div className="nav-row__right">
+                {onToggleBg && (
+                  <button
+                    type="button"
+                    onClick={onToggleBg}
+                    data-sfx="true"
+                    aria-pressed={bgVariant === 'autumn'}
+                    aria-label={`Switch background theme (current: ${currentBg.label})`}
+                    title={`Background: ${currentBg.label} — click to switch`}
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#02060c]/45 px-3 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-[#f8fafc] backdrop-blur-md transition-all duration-300 hover:border-white/45 hover:bg-[#02060c]/70 cursor-pointer"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 w-2.5 rounded-full border border-white/40 transition-all duration-300"
+                      style={{ background: currentBg.swatch }}
+                    />
+                    <span>{currentBg.label}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   className="nav-close-btn"

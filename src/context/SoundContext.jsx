@@ -82,7 +82,7 @@ export function SoundProvider({ children }) {
 
     const handlePointerOver = (e) => {
       const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
-      if (target) {
+      if (target && !target.contains(e.relatedTarget)) {
         playHover()
       }
     }

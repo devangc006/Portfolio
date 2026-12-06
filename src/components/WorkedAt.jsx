@@ -49,19 +49,48 @@ const COMPANIES = [
 
 ]
 
-export default function WorkedAt() {
+const WORKED_AT_THEME = {
+  moody: {
+    hoverBg: '#64e8ff',
+    hoverInk: '#02060c',
+    activeBg: '#dce6ed',
+    accent: '#64e8ff',
+    badgeBg: '#dce6ed',
+    yearPillClass: 'text-[#64e8ff] bg-[#0c263c]/80 border-[#64e8ff]/40',
+  },
+  autumn: {
+    hoverBg: '#ee6b24',
+    hoverInk: '#1a040c',
+    activeBg: '#ffeed6',
+    accent: '#ee6b24',
+    badgeBg: '#ffeed6',
+    yearPillClass: 'text-[#ffeed6] bg-[#7d1312]/75 border-[#ee6b24]/50',
+  },
+}
+
+export default function WorkedAt({ bgVariant = 'moody' }) {
   const sectionId = useId()
   const prefersReducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState(COMPANIES[0].id)
 
+  const palette = WORKED_AT_THEME[bgVariant] || WORKED_AT_THEME.moody
   const activeItem = COMPANIES.find((item) => item.id === activeId) || COMPANIES[0]
 
   return (
-    <div className="worked-at-stage relative">
+    <div
+      className="worked-at-stage relative"
+      style={{
+        '--worked-at-hover-bg': palette.hoverBg,
+        '--worked-at-hover-ink': palette.hoverInk,
+        '--worked-at-active-bg': palette.activeBg,
+        '--worked-at-accent': palette.accent,
+        '--worked-at-badge-bg': palette.badgeBg,
+      }}
+    >
       <section
         id="experience"
         aria-labelledby={sectionId}
-        className="worked-at relative flex flex-col items-center justify-center w-full min-h-[var(--rb-section-min-h,100vh)] overflow-hidden bg-[#0B0B12] px-4 py-20 sm:px-6 sm:py-24 lg:items-center lg:px-8 lg:py-28"
+        className="worked-at relative flex flex-col items-center justify-center w-full min-h-[var(--rb-section-min-h,100vh)] overflow-hidden bg-transparent px-4 py-20 sm:px-6 sm:py-24 lg:items-center lg:px-8 lg:py-28"
       >
         {/* Section Heading */}
         <div className="worked-at-heading mb-12 sm:mb-16 z-10">
@@ -113,7 +142,7 @@ export default function WorkedAt() {
                           style={{
                             clipPath:
                               'polygon(0% 20px, 20px 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%)',
-                            background: '#ffffff',
+                            background: palette.activeBg,
                           }}
                           transition={
                             prefersReducedMotion
@@ -194,7 +223,7 @@ export default function WorkedAt() {
 
               <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-left z-20 pointer-events-none">
                 <div className="flex items-center justify-between gap-3 mb-2">
-                  <span className="font-mono text-xs font-bold text-[#9DF133] bg-[#2F480F]/70 border border-[#9DF133]/40 px-2.5 py-0.5 rounded uppercase tracking-wider">
+                  <span className={`font-mono text-xs font-bold border px-2.5 py-0.5 rounded uppercase tracking-wider transition-colors duration-400 ${palette.yearPillClass}`}>
                     {activeItem.year}
                   </span>
                   <span className="font-heading text-xs font-semibold text-white/80 uppercase tracking-widest">

@@ -8,13 +8,7 @@
   --font-heading: 'Rajdhani', sans-serif;
   --font-sans: 'DM Sans', sans-serif;
   --font-mono: 'DM Mono', monospace;
-  --nav-height: 5rem;
-  --ice-aqua: #E3FDFD;
   --pale-cyan: #CBF1F5;
-  --pastel-turquoise: #A6E3E9;
-  --soft-turquoise: #71C9CE;
-
-  --lavender-mist: #EEF1FF;
 
   --primary-green-neon: #9df133;
   --text-black: #070210;
@@ -33,17 +27,12 @@ body {
 }
 
 /* ==========================================================================
-   Section Transitions & Surface Themes
+   Section Layout & Stacking
    ========================================================================== */
-
-[data-surface="green"] {
-  background-color: var(--pastel-periwinkle) !important;
-  color: var(--text-black) !important;
-}
 
 /* 1. Hero Section */
 .home-hero {
-  background: #000000;
+  background: transparent;
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -56,7 +45,7 @@ body {
   margin-bottom: 0 !important;
   position: relative !important;
   z-index: 10 !important;
-  background-color: var(--soft-turquoise) !important;
+  background-color: transparent !important;
   width: 100%;
   min-height: 100vh;
   overflow: hidden;
@@ -67,11 +56,11 @@ body {
   margin-top: 0 !important;
   position: relative !important;
   z-index: 30 !important;
-  background-color: #0B0B12 !important;
+  background-color: transparent !important;
 }
 
 .worked-at {
-  background-color: #0B0B12 !important;
+  background-color: transparent !important;
   min-height: 100vh;
   padding: 6rem 2rem 4rem !important;
 }
@@ -80,23 +69,13 @@ body {
 .footer-dock {
   position: relative !important;
   z-index: 40 !important;
-  background-color: var(--soft-turquoise) !important;
-  color: var(--text-black) !important;
+  background-color: transparent !important;
+  color: #f5f0eb !important;
 }
 
 .site-footer {
-  background-color: var(--soft-turquoise) !important;
-  color: var(--text-black) !important;
+  background-color: transparent !important;
+  color: #f5f0eb !important;
   position: relative;
   padding: 4rem 2rem 2rem;
-}
-
-/* Utilities */
-.giant-title-text {
-  transform: scale(var(--mobile-scale-x, 1.08), var(--mobile-scale-y, 1.38));
-}
-@media (min-width: 640px) {
-  .giant-title-text {
-    transform: scale(var(--desktop-scale-x, 1.35), var(--desktop-scale-y, 1.42));
-  }
 }

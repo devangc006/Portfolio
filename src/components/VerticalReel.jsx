@@ -23,51 +23,11 @@ import {
   LinearMipmapLinearFilter,
   LinearFilter,
 } from 'three'
+import { REEL_ITEMS } from '../data/works'
 
 const TWO_PI = 2 * Math.PI
 
-export const DEFAULT_ITEMS = [
-  {
-    id: 'ente-ksrtc',
-    src: '/images/work/ente-ksrtc.png',
-    alt: 'Ente KSRTC',
-    title: 'Ente KSRTC',
-    subtitle: 'Bus Reservation System',
-    href: 'https://enteksrtc-4bda.vercel.app/',
-  },
-  {
-    id: 'odoo-hackathon',
-    src: '/images/work/odoo-hackathon.png',
-    alt: 'Odoo Hackathon',
-    title: 'BRIGHTLOOP',
-    subtitle: 'Subscription Management System',
-    href: 'https://huggingface.co/spaces/devangc006/odoo-hackathon',
-  },
-  {
-    id: 'grandma-remedies',
-    src: '/images/work/grandma-remedies.png',
-    alt: 'Grandma\'s Remedies',
-    title: 'Grandma\'s Remedies',
-    subtitle: 'Home Remedies',
-    href: '#grandma',
-  },
-  {
-    id: 'vitalsync',
-    src: '/images/work/vitalsync.png',
-    alt: 'VitalSync',
-    title: 'VitalSync',
-    subtitle: 'Personal Health & Environment Wellness Recommendation System',
-    href: '#vitalsync',
-  },
-  {
-    id: 'convergex',
-    src: '/images/work/aws-sbg.jpg',
-    alt: 'Convergex',
-    title: 'Convergex',
-    subtitle: 'Social media for various clubs',
-    href: '#convergex',
-  },
-]
+export const DEFAULT_ITEMS = REEL_ITEMS
 
 export const REEL_PRESETS = {
   column: {
@@ -887,6 +847,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
         const rect = containerEl.getBoundingClientRect()
         const px = clientX - rect.left
         const py = viewH - (clientY - rect.top)
+        if (px < 0 || px > viewW || py < 0 || py > viewH) return null
         const dx = px - geom.cx
         const dy = py - geom.cy
 
@@ -934,6 +895,19 @@ export const VerticalReel = forwardRef(function VerticalReel(
           }
         }
         return null
+      }
+
+      const isInsideStack = (clientX, clientY) => {
+        const rect = containerEl.getBoundingClientRect()
+        const px = clientX - rect.left
+        const py = clientY - rect.top
+        if (px < 0 || px > viewW || py < 0 || py > viewH) return false
+        const curCfg = cfgRef.current
+        const edgeFadeMargin = clamp(curCfg.edgeFade, 0, 1) * (geom.vertical ? viewH : viewW) * 0.12
+        const axisCoord = geom.vertical ? py : px
+        const axisLimit = geom.vertical ? viewH : viewW
+        if (axisCoord < edgeFadeMargin || axisCoord > axisLimit - edgeFadeMargin) return false
+        return raycastIndex(clientX, clientY) !== null
       }
 
       const requestRender = () => {
@@ -1385,10 +1359,18 @@ export const VerticalReel = forwardRef(function VerticalReel(
 
       const onWheel = (e) => {
         if (!cfgRef.current.wheel) return
+        if (!isInsideStack(e.clientX, e.clientY)) return
         e.preventDefault()
-        const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewH : 1
+        e.stopPropagation()
+        e.lenisStopPropagation = true
+        const scale = e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? viewH : 1
         const delta = clamp((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * scale, -240, 240)
-        goToSpring((wheelActive && springTarget !== null ? springTarget : Math.round(springTarget ?? pos)) + delta / 100, 0.5, 0.9)
+        if (Math.abs(delta) < 2) return
+        const baseStep = delta / 100
+        const cardDelta = !wheelActive && Math.abs(delta) >= 24 && Math.abs(baseStep) < 0.56
+          ? Math.sign(delta) * 0.56
+          : baseStep
+        goToSpring((wheelActive && springTarget !== null ? springTarget : Math.round(springTarget ?? pos)) + cardDelta, 0.5, 0.9)
         wheelActive = true
         wheelTime = performance.now() / 1e3
         pauseAutoplay()
@@ -1429,7 +1411,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
       canvasHolderEl.addEventListener('pointercancel', onPointerUp)
       canvasHolderEl.addEventListener('pointerleave', onPointerLeave)
       canvasHolderEl.addEventListener('click', onClick)
-      canvasHolderEl.addEventListener('wheel', onWheel, { passive: false })
+      containerEl.addEventListener('wheel', onWheel, { passive: false })
       containerEl.addEventListener('keydown', onKeyDown)
 
       const resizeObserver = new ResizeObserver(() => {
@@ -1510,7 +1492,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
           canvasHolderEl.removeEventListener('pointercancel', onPointerUp)
           canvasHolderEl.removeEventListener('pointerleave', onPointerLeave)
           canvasHolderEl.removeEventListener('click', onClick)
-          canvasHolderEl.removeEventListener('wheel', onWheel)
+          containerEl.removeEventListener('wheel', onWheel)
           containerEl.removeEventListener('keydown', onKeyDown)
           containerEl.style.cursor = ''
           canvas.removeEventListener('webglcontextlost', onContextLost)

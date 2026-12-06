@@ -1,72 +1,98 @@
 import React from 'react'
-import GiantTitle from './GiantTitle'
+import StrokeText from './StrokeText'
+import Shuffle from './Shuffle'
 
-export default function Hero() {
+const HERO_THEME = {
+  moody: {
+    strokeColor: '#dce6ed',
+    fillColor: '#dce6ed',
+    accentColor: '#64e8ff',
+    dropShadow: 'drop-shadow(0 4px 24px rgba(2, 6, 12, 0.35))',
+  },
+  autumn: {
+    strokeColor: '#ffeed6',
+    fillColor: '#ffeed6',
+    accentColor: '#ee6b24',
+    dropShadow: 'drop-shadow(0 4px 24px rgba(42, 7, 20, 0.24))',
+  },
+}
+
+const HERO_PILLARS = [
+  'CUDA & GPU Computing',
+  'Systems Programming',
+  'Cybersecurity',
+]
+
+export default function Hero({ bgVariant = 'moody' }) {
+  const palette = HERO_THEME[bgVariant] || HERO_THEME.moody
+
   return (
-    <section id="hero" className="home-hero relative w-full min-h-screen bg-black overflow-hidden flex flex-col justify-between">
-      {/* Left side: me.png portrait */}
-      <div
-        className="pointer-events-none absolute left-0 top-0 bottom-0 z-0 h-full w-auto flex items-end select-none"
-        aria-hidden="true"
-      >
-        <img
-          src="/images/me.png"
-          alt="Devang"
-          className="h-full w-auto max-w-[85vw] sm:max-w-[65vw] md:max-w-[50vw] lg:max-w-[45vw] object-cover sm:object-contain object-left-top sm:object-left-bottom drop-shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
-          loading="eager"
-          decoding="async"
+    <section
+      id="hero"
+      className="home-hero relative w-full min-h-screen bg-transparent overflow-hidden flex flex-col justify-between pt-20 sm:pt-24"
+    >
+      {/* Top flexible spacer to keep the title row centered vertically */}
+      <div className="flex-1" aria-hidden="true" />
+
+      {/* Middle Row: Hero Title (left) & Degree Label (middle-right) */}
+      <div className="relative z-10 w-full px-[clamp(16px,2.6vw,40px)] flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
+        <StrokeText
+          text="DEVANG"
+          as="h1"
+          strokeWidth={1.6}
+          strokeColor={palette.strokeColor}
+          fillColor={palette.fillColor}
+          dropShadow={palette.dropShadow}
+          strokeStyle="solid"
+          className="w-full sm:w-[60vw] md:w-[58vw] lg:w-[56vw] max-w-[960px] shrink-0"
         />
+
+        <div className="sm:flex-1 flex items-center sm:justify-center">
+          <p
+            className="font-heading text-lg sm:text-xl md:text-2xl lg:text-[1.75rem] uppercase tracking-[0.12em] leading-[1.15] text-white text-left"
+            style={{ filter: palette.dropShadow }}
+          >
+            <span className="block font-semibold">Computer Science</span>
+            <span className="block font-medium text-white/85">Undergraduate</span>
+          </p>
+        </div>
       </div>
 
-      {/* Top half: Giant display title stretched tall and sideways, shifted slightly to the right on desktop */}
-      <div className="relative z-10 w-full pt-6 sm:pt-10 flex-1 flex items-center justify-center">
-        <GiantTitle
-          name="DEVANG"
-          heightMode="topHalf"
-          stretchY={1.42}
-          stretchX={1.35}
-          shiftX="translate-x-0 sm:translate-x-12 md:translate-x-20 lg:translate-x-28 xl:translate-x-32"
-        />
-      </div>
-
-      {/* Bottom Section: Manifesto at the bottom-left */}
-      <div className="relative z-10 w-full px-6 sm:px-12 md:px-16 pb-10 sm:pb-14 pt-4 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
-        {/* Bottom Left: Headline & Manifesto */}
-        <div className="max-w-xl flex items-start gap-4 sm:gap-5 backdrop-blur-[2px] bg-black/40 sm:bg-black/30 p-3.5 sm:p-4 rounded-xl border border-white/5 sm:border-transparent">
-          {/* Subtle crimson hairline accent bar */}
-          <div
-            aria-hidden="true"
-            className="w-[2px] h-12 sm:h-14 bg-gradient-to-b from-[#EF4444] via-[#B91C1C] to-transparent shrink-0 mt-1 rounded-full"
+      {/* Lower Area: Shuffle statement centered between title and bottom pillars */}
+      <div className="relative z-10 flex-1 w-full px-[clamp(16px,2.6vw,40px)] flex flex-col justify-between pt-6 pb-6 sm:pb-8">
+        <div className="my-auto py-3">
+          <Shuffle
+            text="CURIOUS BY DEFAULT. BUILT TO EXPLORE."
+            tag="p"
+            textAlign="left"
+            effect="slide"
+            shuffleDirection="down"
+            duration={0.9}
+            animationMode="random"
+            shuffleTimes={5}
+            ease="expo.out"
+            stagger={0.03}
+            threshold={0.1}
+            rootMargin="0px"
+            triggerOnce={true}
+            triggerOnHover={true}
+            hoverRadius={120}
+            motionBlur
+            respectReducedMotion={true}
+            maxDelay={0.45}
+            scrambleCharset="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            color={palette.fillColor}
+            accentColor={palette.accentColor}
+            className="font-heading text-lg sm:text-2xl md:text-3xl font-semibold tracking-[0.14em]"
+            style={{ filter: palette.dropShadow }}
           />
-
-          <div className="space-y-2">
-            {/* Two-line punchy bold headline */}
-            <div className="font-heading font-bold uppercase tracking-[0.2em] text-xs sm:text-sm md:text-base leading-tight">
-              <span className="block text-[#EF4444]">CURIOUS BY DEFAULT.</span>
-              <span className="block text-white">BUILT TO EXPLORE.</span>
-            </div>
-
-            {/* Narrative / Manifesto Statement */}
-            <p className="font-sans text-xs sm:text-sm text-[#9CA3AF] leading-relaxed font-normal max-w-md">
-              I turn curiosity into{' '}
-              <span className="text-[#F5F0EB] font-medium">code</span>, ideas
-              into{' '}
-              <span className="text-[#F5F0EB] font-medium">experiments</span>,
-              and challenges into{' '}
-              <span className="text-[#F5F0EB] font-medium">
-                things worth building
-              </span>
-              .
-            </p>
-          </div>
         </div>
 
-        {/* Bottom Right: Sleek balanced scroll indicator */}
-        <div className="hidden md:flex items-center gap-3 font-mono text-[11px] tracking-[0.25em] text-[#747785] uppercase select-none">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#B91C1C] animate-pulse" />
-          <span>SCROLL TO EXPLORE</span>
-          <span className="text-[#EF4444] animate-bounce">↓</span>
-        </div>
+        <ul className="w-full flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between font-mono text-[11px] sm:text-xs tracking-[0.14em] uppercase text-white">
+          {HERO_PILLARS.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </div>
     </section>
   )

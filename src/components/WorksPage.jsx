@@ -11,13 +11,15 @@ function formatIndex(index) {
 
 export default function WorksPage() {
   const [activeIndex, setActiveIndex] = useState(0)
-  const visibleItems = Array.from({ length: VISIBLE_ITEMS }, (_, offset) => (
-    WORK_ITEMS[(activeIndex + offset) % WORK_ITEMS.length]
-  ))
+  const maxIndex = Math.max(0, WORK_ITEMS.length - VISIBLE_ITEMS)
+  const visibleItems = WORK_ITEMS.slice(activeIndex, activeIndex + VISIBLE_ITEMS)
+  const shownEnd = Math.min(activeIndex + visibleItems.length, WORK_ITEMS.length)
+  const isAtStart = activeIndex <= 0
+  const isAtEnd = activeIndex >= maxIndex
 
   const move = (direction) => {
     setActiveIndex((current) => (
-      (current + direction + WORK_ITEMS.length) % WORK_ITEMS.length
+      Math.min(maxIndex, Math.max(0, current + direction))
     ))
   }
 
@@ -66,7 +68,7 @@ export default function WorksPage() {
                       className="works-card__image"
                     />
                     <span className="works-card__index">
-                      {formatIndex((activeIndex + offset) % WORK_ITEMS.length)}
+                      {formatIndex(activeIndex + offset)}
                     </span>
                     <span className="works-card__arrow" aria-hidden="true">
                       <ArrowIcon />
@@ -87,15 +89,16 @@ export default function WorksPage() {
 
         <div className="works-page__controls">
           <span className="works-page__count">
-            {formatIndex(activeIndex)} <span>/</span> {formatIndex(WORK_ITEMS.length)}
+            {formatIndex(activeIndex)}–{formatIndex(shownEnd - 1)} <span>/</span> {formatIndex(WORK_ITEMS.length)}
           </span>
           <div className="works-page__progress" aria-hidden="true">
-            <span style={{ width: `${((activeIndex + 1) / WORK_ITEMS.length) * 100}%` }} />
+            <span style={{ width: `${(shownEnd / WORK_ITEMS.length) * 100}%` }} />
           </div>
           <div className="works-page__buttons">
             <button
               type="button"
               onClick={() => move(-1)}
+              disabled={isAtStart}
               aria-label="Previous projects"
               className="works-page__button works-page__button--previous"
             >
@@ -104,6 +107,7 @@ export default function WorksPage() {
             <button
               type="button"
               onClick={() => move(1)}
+              disabled={isAtEnd}
               aria-label="Next projects"
               className="works-page__button"
             >

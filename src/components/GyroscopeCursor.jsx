@@ -76,7 +76,7 @@ function isElementLight(element) {
   // Direct fast check for known light sections / surface tones in the portfolio
   if (
     element.closest(
-      '[data-surface="green"], [data-surface="light"], .stat-stage, [data-theme="light"]'
+      '[data-surface="green"], [data-surface="light"], [data-theme="light"]'
     )
   ) {
     // If the element inside is explicitly a dark container/card on hover, check computed color
@@ -135,10 +135,10 @@ const getReducedMotion = () =>
 const GyroscopeCursor = forwardRef(function GyroscopeCursor(
   {
     // Color customization matching site theme
-    color = '#9df133', // Neon green on dark surfaces
-    outlineColor = '#070210', // Deep dark outline on dark surfaces
-    lightColor = '#070210', // Sleek deep dark on light surfaces
-    lightOutlineColor = '#9df133', // Neon green stroke on light surfaces
+    color = '#dce6ed', // Ice-blue on dark surfaces (Moody theme default)
+    outlineColor = '#02060c', // Deep obsidian outline on dark surfaces
+    lightColor = '#02060c', // Deep obsidian on light surfaces
+    lightOutlineColor = '#dce6ed', // Ice-blue stroke on light surfaces
     autoTheme = true, // Automatically adapt colors to background
 
     // Physics & Sizing properties from ReactBits Pro Gyroscope Cursor

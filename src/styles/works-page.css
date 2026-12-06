@@ -4,7 +4,7 @@
   min-height: 100vh;
   overflow: hidden;
   padding: clamp(8rem, 14vh, 11rem) clamp(1.25rem, 5vw, 5rem) 5rem;
-  background: #07090a;
+  background: transparent;
   color: #f5f7f2;
 }
 
@@ -80,6 +80,8 @@
   line-height: 0.82;
   letter-spacing: -0.055em;
   text-transform: uppercase;
+  color: var(--bg-heading-ink, #f5f7f2);
+  transition: color 0.6s ease;
 }
 
 .works-page__title > span:first-child {
@@ -261,11 +263,16 @@
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
-.works-page__button:hover,
-.works-page__button:focus-visible {
+.works-page__button:hover:not(:disabled),
+.works-page__button:focus-visible:not(:disabled) {
   border-color: var(--primary-green-neon, #9df133);
   background: var(--primary-green-neon, #9df133);
   color: #090b08;
+}
+
+.works-page__button:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
 }
 
 .works-page__button--previous {
