@@ -48,10 +48,15 @@ const Shuffle = ({
   const tlRef = useRef(null)
   const playingRef = useRef(false)
   const onCompleteRef = useRef(onShuffleComplete)
+  const accentColorRef = useRef(accentColor)
 
   useEffect(() => {
     onCompleteRef.current = onShuffleComplete
   }, [onShuffleComplete])
+
+  useEffect(() => {
+    accentColorRef.current = accentColor
+  }, [accentColor])
 
   useEffect(() => {
     if ('fonts' in document) {
@@ -328,7 +333,7 @@ const Shuffle = ({
         for (let k = 0; k < count; k++) {
           const node = cell.orig.cloneNode(true)
           node.textContent = pick(cell.text)
-          if (accentColor) node.style.color = accentColor
+          if (accentColorRef.current) node.style.color = accentColorRef.current
           mids.push(node)
         }
         cell.mids = mids
@@ -363,7 +368,9 @@ const Shuffle = ({
         cell.shown = index
         cell.orig.textContent = cell.seq[index]
         cell.orig.style.color =
-          accentColor && index > 0 && index < cell.seq.length - 1 ? accentColor : ''
+          accentColorRef.current && index > 0 && index < cell.seq.length - 1
+            ? accentColorRef.current
+            : ''
       }
 
       const renderFlip = (cell, t) => {
@@ -646,15 +653,18 @@ const Shuffle = ({
         effect,
         hoverRadius,
         motionBlur,
-        color,
-        accentColor,
       ],
       scope: ref,
     }
   )
 
   const commonStyle = useMemo(
-    () => ({ textAlign, ...(color ? { color } : {}), ...style }),
+    () => ({
+      textAlign,
+      transition: 'color 0.6s ease',
+      ...(color ? { color } : {}),
+      ...style,
+    }),
     [textAlign, color, style]
   )
 
