@@ -152,7 +152,10 @@ function PortfolioMain() {
             target="page"
             position="top"
             animated="scroll"
+            responsive
             height="6.5rem"
+            tabletHeight="5.5rem"
+            mobileHeight="4.75rem"
             strength={2.5}
             divCount={6}
             curve="bezier"
@@ -163,7 +166,10 @@ function PortfolioMain() {
             target="page"
             position="bottom"
             animated="scroll"
+            responsive
             height="6rem"
+            tabletHeight="5rem"
+            mobileHeight="4.5rem"
             strength={2}
             divCount={6}
             curve="bezier"

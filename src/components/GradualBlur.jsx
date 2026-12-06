@@ -62,20 +62,26 @@ const debounce = (fn, wait) => {
   }
 }
 
+const resolveResponsiveDimension = (responsive, config, key) => {
+  if (!responsive || typeof window === 'undefined') return config[key]
+  const capKey = key[0].toUpperCase() + key.slice(1)
+  const w = window.innerWidth
+  if (w <= 480 && config[`mobile${capKey}`]) return config[`mobile${capKey}`]
+  if (w <= 768 && config[`tablet${capKey}`]) return config[`tablet${capKey}`]
+  if (w <= 1024 && config[`desktop${capKey}`]) return config[`desktop${capKey}`]
+  return config[key]
+}
+
 const useResponsiveDimension = (responsive, config, key) => {
-  const [value, setValue] = useState(config[key])
+  const [value, setValue] = useState(() =>
+    resolveResponsiveDimension(responsive, config, key)
+  )
 
   useEffect(() => {
     if (!responsive) return
-    const capKey = key[0].toUpperCase() + key.slice(1)
 
     const calc = () => {
-      const w = window.innerWidth
-      let next = config[key]
-      if (w <= 480 && config[`mobile${capKey}`]) next = config[`mobile${capKey}`]
-      else if (w <= 768 && config[`tablet${capKey}`]) next = config[`tablet${capKey}`]
-      else if (w <= 1024 && config[`desktop${capKey}`]) next = config[`desktop${capKey}`]
-      setValue(next)
+      setValue(resolveResponsiveDimension(responsive, config, key))
     }
 
     const onResize = debounce(calc, 100)
@@ -109,6 +115,7 @@ const useIntersectionObserver = (ref, shouldObserve) => {
  */
 function GradualBlur(props) {
   const containerRef = useRef(null)
+  const innerRef = useRef(null)
   const [isHovered, setIsHovered] = useState(false)
 
   const config = useMemo(() => {
@@ -164,7 +171,7 @@ function GradualBlur(props) {
             WebkitMaskImage: mask,
             backdropFilter: `blur(${blurValue.toFixed(3)}rem)`,
             WebkitBackdropFilter: `blur(${blurValue.toFixed(3)}rem)`,
-            opacity: config.opacity,
+            opacity: isPageTarget && isScrollAnimated ? 0 : config.opacity,
             transition:
               config.animated && config.animated !== 'scroll'
                 ? `backdrop-filter ${config.duration} ${config.easing}`
@@ -175,7 +182,7 @@ function GradualBlur(props) {
     }
 
     return divs
-  }, [config, isHovered])
+  }, [config, isHovered, isPageTarget, isScrollAnimated])
 
   const containerStyle = useMemo(() => {
     const isVertical = config.position === 'top' || config.position === 'bottom'
@@ -193,7 +200,6 @@ function GradualBlur(props) {
               : undefined,
           }),
       zIndex: config.zIndex,
-      isolation: 'isolate',
       ...config.style,
     }
 
@@ -225,37 +231,57 @@ function GradualBlur(props) {
     }
   }, [isVisible, animated, onAnimationComplete, duration])
 
-  // Drive scroll-linked page-edge opacity directly via DOM for 60/120fps smoothness
+  // Drive scroll-linked page-edge blur opacity per layer (avoiding parent opacity/isolation Backdrop Roots on mobile)
   useLayoutEffect(() => {
     if (!isPageTarget || !isScrollAnimated) return
     const el = containerRef.current
-    if (!el) return
+    const inner = innerRef.current
+    if (!el || !inner) return
 
     let rafId = 0
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
+    const applyLayerFactor = (factor) => {
+      const visible = factor > 0.001
+      el.style.visibility = visible ? 'visible' : 'hidden'
+      const layerOpacity = String(factor * config.opacity)
+      const children = inner.children
+      for (let i = 0; i < children.length; i++) {
+        children[i].style.opacity = layerOpacity
+      }
+    }
+
     const updateOpacity = () => {
       rafId = 0
-      const scrollY = window.scrollY || window.pageYOffset || 0
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
+      const scrollY = Math.max(
+        window.scrollY || 0,
+        window.pageYOffset || 0,
+        document.documentElement.scrollTop || 0,
+        document.body?.scrollTop || 0
       )
+      const viewportH =
+        window.visualViewport?.height ||
+        window.innerHeight ||
+        document.documentElement.clientHeight
+      const docHeight = Math.max(
+        document.documentElement.scrollHeight,
+        document.body?.scrollHeight || 0
+      )
+      const maxScroll = Math.max(0, docHeight - viewportH)
       const remaining = Math.max(0, maxScroll - scrollY)
 
       if (maxScroll <= 8) {
-        el.style.opacity = '0'
+        applyLayerFactor(0)
         return
       }
 
-      const enterFactor = clamp01(scrollY / 80)
+      const enterFactor = clamp01(scrollY / 48)
+      const factor =
+        config.position === 'bottom'
+          ? enterFactor * clamp01((remaining - 24) / 140)
+          : enterFactor
 
-      if (config.position === 'bottom') {
-        const exitFactor = clamp01((remaining - 24) / 140)
-        el.style.opacity = String(enterFactor * exitFactor)
-      } else {
-        el.style.opacity = String(enterFactor)
-      }
+      applyLayerFactor(factor)
     }
 
     const onScroll = () => {
@@ -264,7 +290,10 @@ function GradualBlur(props) {
 
     updateOpacity()
     window.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('resize', onScroll, { passive: true })
+    window.visualViewport?.addEventListener('resize', onScroll, { passive: true })
+    window.visualViewport?.addEventListener('scroll', onScroll, { passive: true })
 
     let resizeObs
     if (typeof ResizeObserver !== 'undefined') {
@@ -275,10 +304,13 @@ function GradualBlur(props) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', onScroll)
+      window.visualViewport?.removeEventListener('resize', onScroll)
+      window.visualViewport?.removeEventListener('scroll', onScroll)
       resizeObs?.disconnect()
     }
-  }, [isPageTarget, isScrollAnimated, config.position])
+  }, [isPageTarget, isScrollAnimated, config.position, config.opacity, config.divCount, blurDivs])
 
   return (
     <div
@@ -290,6 +322,7 @@ function GradualBlur(props) {
       onMouseLeave={hoverIntensity ? () => setIsHovered(false) : undefined}
     >
       <div
+        ref={innerRef}
         className="gradual-blur-inner"
         style={{
           position: 'relative',

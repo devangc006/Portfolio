@@ -260,7 +260,8 @@
     color: var(--foreground);
     color-scheme: dark;
     font-size: clamp(16px, 1.11111vw, 32px);
-    overflow: hidden auto;
+    overflow-x: clip;
+    overflow-y: auto;
     scrollbar-width: none;
   }
   body {

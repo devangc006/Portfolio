@@ -11,6 +11,17 @@
   position: relative;
 }
 
+@media (max-width: 639.98px) {
+  .hero-degree-label {
+    border-left: 2px solid var(--hero-accent, #64e8ff);
+    padding-left: 0.875rem;
+  }
+
+  .hero-shuffle.shuffle-parent {
+    line-height: 1.3;
+  }
+}
+
 .stat-stage {
   z-index: 30;
   background: transparent;
