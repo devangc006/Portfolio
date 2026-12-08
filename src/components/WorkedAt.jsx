@@ -11,7 +11,7 @@ const COMPANIES = [
     status: 'Database Engineering',
     description:
       'Completed a project-based internship building a Personal Health & Environment Wellness Recommendation System.',
-    image: '/images/work/iitm-ptf.png',
+    image: '/images/work/iitm-ptf.webp',
   },
   {
     id: 'iiit-h',
@@ -22,7 +22,7 @@ const COMPANIES = [
     status: 'Viswam.AI',
     description:
       'Completed a 4-week intensive "Summer of AI" internship focused on building impactful technology solutions for the Global South.',
-    image: '/images/work/iiit-hyd.jpg',
+    image: '/images/work/iiit-hyd.webp',
   },
   {
     id: 'machinser',
@@ -33,7 +33,7 @@ const COMPANIES = [
     status: 'Odoo ERP',
     description:
       'Completed a 6-week structured internship program demonstrating practical industry skills in Odoo ERP.',
-    image: '/images/work/machinser.jpg',
+    image: '/images/work/machinser.webp',
   },
   {
     id: 'aws-sbg',
@@ -44,7 +44,7 @@ const COMPANIES = [
     status: 'Tech Head @ TKMCE',
     description:
       'Driving cloud literacy initiatives, technical bootcamps, and project architecture reviews on AWS for student members of the AWS Student Body Group (SBG).',
-    image: '/images/work/aws-sbg.jpg',
+    image: '/images/work/aws-sbg.webp',
   },
 
 ]

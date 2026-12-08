@@ -15,21 +15,28 @@ export function SoundProvider({ children }) {
     initialized: false,
   })
 
-  // Initialize audio elements
+  // Initialize audio elements (skip hover pool on touch-only devices)
   const initAudio = useCallback(() => {
     if (audioRefs.current.initialized) return
 
-    try {
-      // Pool for rapid hover sounds
-      audioRefs.current.hoverPool = Array.from({ length: 4 }, () => {
-        const a = new Audio('/sound/sound-hover.wav')
-        a.volume = 0.4
-        a.preload = 'auto'
-        return a
-      })
+    const supportsHover =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-      // Pool for click sounds
-      audioRefs.current.clickPool = Array.from({ length: 4 }, () => {
+    try {
+      // Pool for rapid hover sounds (desktop fine-pointer only)
+      audioRefs.current.hoverPool = supportsHover
+        ? Array.from({ length: 4 }, () => {
+            const a = new Audio('/sound/sound-hover.wav')
+            a.volume = 0.4
+            a.preload = 'auto'
+            return a
+          })
+        : []
+
+      // Pool for click sounds (fewer instances on mobile)
+      const clickPoolSize = supportsHover ? 4 : 2
+      audioRefs.current.clickPool = Array.from({ length: clickPoolSize }, () => {
         const a = new Audio('/sound/sound-click.wav')
         a.volume = 0.5
         a.preload = 'auto'
@@ -80,6 +87,10 @@ export function SoundProvider({ children }) {
     }
     window.addEventListener('pointerdown', handleFirstInteraction, { passive: true })
 
+    const supportsHover =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
     const handlePointerOver = (e) => {
       const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
       if (target && !target.contains(e.relatedTarget)) {
@@ -94,12 +105,16 @@ export function SoundProvider({ children }) {
       }
     }
 
-    document.addEventListener('mouseover', handlePointerOver, { passive: true })
+    if (supportsHover) {
+      document.addEventListener('mouseover', handlePointerOver, { passive: true })
+    }
     document.addEventListener('click', handleClick, { passive: true })
 
     return () => {
       window.removeEventListener('pointerdown', handleFirstInteraction)
-      document.removeEventListener('mouseover', handlePointerOver)
+      if (supportsHover) {
+        document.removeEventListener('mouseover', handlePointerOver)
+      }
       document.removeEventListener('click', handleClick)
     }
   }, [initAudio, playHover, playClick])

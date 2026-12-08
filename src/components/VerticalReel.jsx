@@ -510,6 +510,8 @@ export const VerticalReel = forwardRef(function VerticalReel(
     const engine = ((containerEl, canvasHolderEl, captions, cfgRef, itmsRef, startIdx, cbs) => {
       const doc = containerEl.ownerDocument
       const win = doc.defaultView || window
+      const isMobileViewport = () =>
+        win.matchMedia('(pointer: coarse)').matches || win.innerWidth < 768
       const canvas = doc.createElement('canvas')
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;'
 
@@ -618,7 +620,6 @@ export const VerticalReel = forwardRef(function VerticalReel(
       let captionOpacity = -1
       let captionX = NaN
       let captionY = NaN
-      let lastBgCheck = -10
       let pointerState = null
 
       const geom = {
@@ -640,7 +641,14 @@ export const VerticalReel = forwardRef(function VerticalReel(
 
       let currentAllocatedLayers = 0
       const allocateTexture = (neededCount) => {
-        const targetW = clamp(64 * Math.ceil((geom.cardW * Math.min(dprVal, 2)) / 64), 384, 1536)
+        const mobile = isMobileViewport()
+        const maxTexW = mobile ? 640 : 1536
+        const minTexW = mobile ? 320 : 384
+        const targetW = clamp(
+          64 * Math.ceil((geom.cardW * Math.min(dprVal, mobile ? 1.5 : 2)) / 64),
+          minTexW,
+          maxTexW
+        )
         const isMuchLarger = targetW > 1.3 * texW
         if (currentAllocatedLayers === neededCount && !isMuchLarger) return false
 
@@ -659,7 +667,9 @@ export const VerticalReel = forwardRef(function VerticalReel(
         dataTexture.minFilter = LinearMipmapLinearFilter
         dataTexture.magFilter = LinearFilter
         dataTexture.generateMipmaps = true
-        dataTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+        dataTexture.anisotropy = mobile
+          ? Math.min(2, renderer.capabilities.getMaxAnisotropy())
+          : Math.min(8, renderer.capabilities.getMaxAnisotropy())
         dataTexture.needsUpdate = true
 
         material.uniforms.uImages.value = dataTexture
@@ -743,7 +753,8 @@ export const VerticalReel = forwardRef(function VerticalReel(
           hasSize = false
           return false
         }
-        const pixelRatio = Math.min(win.devicePixelRatio || 1, Math.max(curCfg.dpr, 0.5))
+        const maxDpr = isMobileViewport() ? Math.min(curCfg.dpr, 1.35) : curCfg.dpr
+        const pixelRatio = Math.min(win.devicePixelRatio || 1, Math.max(maxDpr, 0.5))
         if (!hasSize || w !== viewW || h !== viewH || pixelRatio !== dprVal) {
           hasSize = true
           viewW = w
@@ -1025,10 +1036,6 @@ export const VerticalReel = forwardRef(function VerticalReel(
         const totalItems = getCount()
         let needsNextFrame = false
 
-        if (now - lastBgCheck > 1.2) {
-          lastBgCheck = now
-          updateBackgroundColor()
-        }
         updateDimensions()
         computeGeometry()
 
@@ -1182,7 +1189,8 @@ export const VerticalReel = forwardRef(function VerticalReel(
         const motionVal = clamp(smoothedVel * blurAmt, -2.5, 2.5)
         const travelPx = Math.abs(motionVal) * geom.pitch * dprVal
 
-        uniforms.uSamples.value = clamp(Math.ceil(travelPx / 4), 1, 28)
+        const maxSamples = isMobileViewport() ? 6 : 28
+        uniforms.uSamples.value = clamp(Math.ceil(travelPx / 4), 1, maxSamples)
         uniforms.uMotion.value = motionVal
         uniforms.uPos.value = pos
         uniforms.uCount.value = Math.max(layers.length, 1)

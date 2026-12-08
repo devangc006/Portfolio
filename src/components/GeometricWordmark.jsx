@@ -146,6 +146,7 @@ export default function GeometricWordmark({
   const svgRef = useRef(null)
   const bladeRefs = useRef([])
   const pointerRef = useRef({ x: 0, y: 0, inside: false })
+  const startLoopRef = useRef(null)
   const [orientation, setOrientation] = useState(0)
   const currentPivotRef = useRef(restPivot(0))
   const [reducedMotion, setReducedMotion] = useState(false)
@@ -179,33 +180,36 @@ export default function GeometricWordmark({
     return () => obs.disconnect()
   }, [animated, pointerTargetRef])
 
-  // Attach pointer listeners to the enclosing section or wordmark wrapper
+  // Attach pointer listeners to the enclosing section or wordmark wrapper (desktop fine-pointer only)
   useEffect(() => {
     const targetEl = pointerTargetRef?.current || markRef.current
     if (!animated || !targetEl || !shutterItem) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
 
     const onPointer = (e) => {
       const svgEl = svgRef.current
       const ptr = pointerRef.current
       ptr.inside = e.type !== 'pointerleave'
-      if (!svgEl) return
-      const rectBounds = svgEl.getBoundingClientRect()
-      const scale = rectBounds.width / width || 1
-      ptr.x = (e.clientX - rectBounds.left) / scale - shutterItem.x
-      ptr.y = (e.clientY - rectBounds.top) / scale
+      if (svgEl) {
+        const rectBounds = svgEl.getBoundingClientRect()
+        const scale = rectBounds.width / width || 1
+        ptr.x = (e.clientX - rectBounds.left) / scale - shutterItem.x
+        ptr.y = (e.clientY - rectBounds.top) / scale
+      }
+      startLoopRef.current?.()
     }
 
-    targetEl.addEventListener('pointermove', onPointer)
-    targetEl.addEventListener('pointerenter', onPointer)
-    targetEl.addEventListener('pointerleave', onPointer)
+    targetEl.addEventListener('pointermove', onPointer, { passive: true })
+    targetEl.addEventListener('pointerenter', onPointer, { passive: true })
+    targetEl.addEventListener('pointerleave', onPointer, { passive: true })
     return () => {
       targetEl.removeEventListener('pointermove', onPointer)
       targetEl.removeEventListener('pointerenter', onPointer)
       targetEl.removeEventListener('pointerleave', onPointer)
     }
-  }, [pointerTargetRef, shutterItem, width])
+  }, [animated, pointerTargetRef, shutterItem, width])
 
-  // Camera Shutter Aperture Animation Loop
+  // Camera Shutter Aperture Animation Loop (stops automatically when settled at rest)
   useEffect(() => {
     if (!shutterItem) return
 
@@ -220,6 +224,7 @@ export default function GeometricWordmark({
     if (still || !intersecting) {
       currentPivotRef.current = rest
       paint(rest[0], rest[1])
+      startLoopRef.current = null
       return
     }
 
@@ -227,6 +232,7 @@ export default function GeometricWordmark({
     let lastTime = performance.now()
 
     const tick = (now) => {
+      rafId = 0
       const dt = Math.min(0.1, (now - lastTime) / 1000)
       lastTime = now
 
@@ -235,17 +241,35 @@ export default function GeometricWordmark({
       const targetY = ptr.inside ? clamp(ptr.y, 8, 92) : rest[1]
 
       const [curX, curY] = currentPivotRef.current
-      currentPivotRef.current = [
-        approach(curX, targetX, 0.12, dt),
-        approach(curY, targetY, 0.12, dt),
-      ]
+      const nextX = approach(curX, targetX, 0.12, dt)
+      const nextY = approach(curY, targetY, 0.12, dt)
+      currentPivotRef.current = [nextX, nextY]
 
-      paint(currentPivotRef.current[0], currentPivotRef.current[1])
-      rafId = requestAnimationFrame(tick)
+      paint(nextX, nextY)
+
+      const settled = Math.abs(nextX - targetX) < 0.05 && Math.abs(nextY - targetY) < 0.05
+      if (ptr.inside || !settled) {
+        rafId = requestAnimationFrame(tick)
+      } else {
+        currentPivotRef.current = [targetX, targetY]
+        paint(targetX, targetY)
+      }
     }
 
-    rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+    const startLoop = () => {
+      if (!rafId) {
+        lastTime = performance.now()
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    startLoopRef.current = startLoop
+    startLoop()
+
+    return () => {
+      startLoopRef.current = null
+      if (rafId) cancelAnimationFrame(rafId)
+    }
   }, [shutterItem, still, intersecting, orientation])
 
   const handleFlip = (e) => {

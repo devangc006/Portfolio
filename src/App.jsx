@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import Lenis from 'lenis'
 
 import { SoundProvider } from './context/SoundContext'
 import { MenuProvider, useMenu } from './context/MenuContext'
@@ -10,10 +9,10 @@ import DarkMoodyBackground from './components/DarkMoodyBackground'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import StatStage from './components/StatStage'
-import WorkedAt from './components/WorkedAt'
 import Footer from './components/Footer'
 import GradualBlur from './components/GradualBlur'
 
+const WorkedAt = lazy(() => import('./components/WorkedAt'))
 const WorksPage = lazy(() => import('./components/WorksPage'))
 
 const CURSOR_THEME = {
@@ -45,6 +44,8 @@ function PortfolioMain() {
   })
   const { isOpen } = useMenu()
   const lenisRef = useRef(null)
+  const isOpenRef = useRef(isOpen)
+  isOpenRef.current = isOpen
 
   const toggleBgVariant = () => {
     setBgVariant((prev) => {
@@ -80,25 +81,61 @@ function PortfolioMain() {
     }
   }
 
-  // Initialize Lenis smooth scroll
+  // Initialize Lenis smooth scroll only for fine-pointer devices (native momentum scroll on mobile touch)
   useEffect(() => {
-    const lenis = new Lenis({
-      lerp: 0.08,
-      smoothWheel: true,
-    })
-    lenisRef.current = lenis
+    const finePointerMql = window.matchMedia('(pointer: fine)')
+    let destroyed = false
+    let rafId = 0
+    let lenisInstance = null
 
-    let rafId
-    function raf(time) {
-      lenis.raf(time)
+    const teardown = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+      if (lenisInstance) {
+        lenisInstance.destroy()
+        lenisInstance = null
+        lenisRef.current = null
+      }
+    }
+
+    const setup = async () => {
+      if (!finePointerMql.matches || lenisInstance || destroyed) return
+      const { default: Lenis } = await import('lenis')
+      if (destroyed || !finePointerMql.matches) return
+
+      const lenis = new Lenis({
+        lerp: 0.08,
+        smoothWheel: true,
+      })
+      lenisInstance = lenis
+      lenisRef.current = lenis
+      if (isOpenRef.current) lenis.stop()
+
+      function raf(time) {
+        if (destroyed || !lenisInstance) return
+        lenis.raf(time)
+        rafId = requestAnimationFrame(raf)
+      }
       rafId = requestAnimationFrame(raf)
     }
-    rafId = requestAnimationFrame(raf)
+
+    const onChange = () => {
+      if (finePointerMql.matches) {
+        setup()
+      } else {
+        teardown()
+      }
+    }
+
+    setup()
+    finePointerMql.addEventListener('change', onChange)
 
     return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
-      lenisRef.current = null
+      destroyed = true
+      finePointerMql.removeEventListener('change', onChange)
+      teardown()
     }
   }, [])
 
@@ -142,7 +179,9 @@ function PortfolioMain() {
             <main>
               <Hero bgVariant={bgVariant} />
               <StatStage onNavigate={navigate} />
-              <WorkedAt bgVariant={bgVariant} />
+              <Suspense fallback={<div id="experience" className="min-h-screen" />}>
+                <WorkedAt bgVariant={bgVariant} />
+              </Suspense>
               <Footer onNavigate={navigate} bgVariant={bgVariant} />
             </main>
           )}

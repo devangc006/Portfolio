@@ -116,8 +116,12 @@ function TechIconBody({ alt, defaultSrc, hoverSrc }) {
 
 export default function StatStage({ onNavigate }) {
   const stageRef = useRef(null)
+  const workRef = useRef(null)
   const reelRef = useRef(null)
   const [animated, setAnimated] = useState(false)
+  const [shouldLoadReel, setShouldLoadReel] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash === '#work'
+  )
 
   useEffect(() => {
     const el = stageRef.current
@@ -136,6 +140,29 @@ export default function StatStage({ onNavigate }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
+
+  // Defer loading Three.js + VerticalReel bundle until the showcase nears the viewport
+  useEffect(() => {
+    if (shouldLoadReel) return
+    const workEl = workRef.current
+    if (!workEl || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadReel(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadReel(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '600px 0px' }
+    )
+
+    observer.observe(workEl)
+    return () => observer.disconnect()
+  }, [shouldLoadReel])
 
   const handleSelect = (selected) => {
     const item = typeof selected === 'number' ? REEL_ITEMS[selected] : selected
@@ -276,7 +303,7 @@ export default function StatStage({ onNavigate }) {
         </div>
 
         {/* 3D Ring Work Showcase (Positioned below Core Capabilities & Tech Stack) */}
-        <div id="work" className="w-full max-w-[1400px] mx-auto mt-16 sm:mt-24 px-4 sm:px-8">
+        <div id="work" ref={workRef} className="w-full max-w-[1400px] mx-auto mt-16 sm:mt-24 px-4 sm:px-8">
           <div className="border-b border-white/15 pb-4 mb-6 flex items-end justify-between gap-4">
             {/* Selected Works Heading (Left-aligned) */}
             <div className="text-left flex flex-col items-start">
@@ -325,17 +352,21 @@ export default function StatStage({ onNavigate }) {
                 clipPath: 'polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px))',
               }}
             >
-              <Suspense fallback={<div className="w-full h-full" />}>
-                <VerticalReel
-                  ref={reelRef}
-                  preset="ring"
-                  size={0.58}
-                  aspect={1.5}
-                  items={REEL_ITEMS}
-                  onSelect={handleSelect}
-                  className="w-full h-full"
-                />
-              </Suspense>
+              {shouldLoadReel ? (
+                <Suspense fallback={<div className="w-full h-full" />}>
+                  <VerticalReel
+                    ref={reelRef}
+                    preset="ring"
+                    size={0.58}
+                    aspect={1.5}
+                    items={REEL_ITEMS}
+                    onSelect={handleSelect}
+                    className="w-full h-full"
+                  />
+                </Suspense>
+              ) : (
+                <div className="w-full h-full" />
+              )}
             </div>
           </div>
         </div>

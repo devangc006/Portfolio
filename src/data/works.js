@@ -4,7 +4,7 @@ export const WORK_ITEMS = [
     title: 'Ente KSRTC',
     year: '2026',
     tag: 'Bus Reservation System',
-    image: '/images/work/ente-ksrtc.png',
+    image: '/images/work/ente-ksrtc.webp',
     href: 'https://enteksrtc-4bda.vercel.app/',
   },
   {
@@ -12,7 +12,7 @@ export const WORK_ITEMS = [
     title: "Grandma's Remedies",
     year: '2025',
     tag: 'Home Remedies',
-    image: '/images/work/grandma-remedies.png',
+    image: '/images/work/grandma-remedies.webp',
     href: '#grandma',
   },
   {
@@ -20,7 +20,7 @@ export const WORK_ITEMS = [
     title: 'VitalSync',
     year: '2026',
     tag: 'Personal Health & Environment Wellness Recommendation System',
-    image: '/images/work/vitalsync.png',
+    image: '/images/work/vitalsync.webp',
     href: '#vitalsync',
   },
   {
@@ -28,7 +28,7 @@ export const WORK_ITEMS = [
     title: 'Convergex',
     year: '2025',
     tag: 'Social media for various clubs',
-    image: '/images/work/aws-sbg.jpg',
+    image: '/images/work/aws-sbg.webp',
     href: '#convergex',
   },
   {
@@ -36,7 +36,7 @@ export const WORK_ITEMS = [
     title: 'Odoo Hackathon',
     year: '2026',
     tag: 'Subscription Management System',
-    image: '/images/work/odoo-hackathon.png',
+    image: '/images/work/odoo-hackathon.webp',
     href: 'https://huggingface.co/spaces/devangc006/odoo-hackathon',
   },
 ]
@@ -44,7 +44,7 @@ export const WORK_ITEMS = [
 export const REEL_ITEMS = [
   {
     id: 'ente-ksrtc',
-    src: '/images/work/ente-ksrtc.png',
+    src: '/images/work/ente-ksrtc.webp',
     alt: 'Ente KSRTC',
     title: 'Ente KSRTC',
     subtitle: 'Bus Reservation System',
@@ -52,7 +52,7 @@ export const REEL_ITEMS = [
   },
   {
     id: 'odoo-hackathon',
-    src: '/images/work/odoo-hackathon.png',
+    src: '/images/work/odoo-hackathon.webp',
     alt: 'Odoo Hackathon',
     title: 'BRIGHTLOOP',
     subtitle: 'Subscription Management System',
@@ -60,7 +60,7 @@ export const REEL_ITEMS = [
   },
   {
     id: 'grandma-remedies',
-    src: '/images/work/grandma-remedies.png',
+    src: '/images/work/grandma-remedies.webp',
     alt: "Grandma's Remedies",
     title: "Grandma's Remedies",
     subtitle: 'Home Remedies',
@@ -68,7 +68,7 @@ export const REEL_ITEMS = [
   },
   {
     id: 'vitalsync',
-    src: '/images/work/vitalsync.png',
+    src: '/images/work/vitalsync.webp',
     alt: 'VitalSync',
     title: 'VitalSync',
     subtitle: 'Personal Health & Environment Wellness Recommendation System',
@@ -76,7 +76,7 @@ export const REEL_ITEMS = [
   },
   {
     id: 'convergex',
-    src: '/images/work/aws-sbg.jpg',
+    src: '/images/work/aws-sbg.webp',
     alt: 'Convergex',
     title: 'Convergex',
     subtitle: 'Social media for various clubs',

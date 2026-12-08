@@ -25,7 +25,6 @@
 .stat-stage {
   z-index: 30;
   background: transparent;
-  will-change: transform;
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -212,8 +211,18 @@
   justify-content: center;
 }
 
-.worked-at-row-button:hover .worked-at-row-bg:after {
-  background: var(--worked-at-hover-bg, var(--primary-green-neon));
+@media (hover: hover) and (pointer: fine) {
+  .worked-at-row-button:hover .worked-at-row-bg:after {
+    background: var(--worked-at-hover-bg, var(--primary-green-neon));
+  }
+
+  .worked-at-row-button:hover .worked-at-row-title,
+  .worked-at-row-button:hover .worked-at-row-mark,
+  .worked-at-row-button:hover .worked-at-row-index,
+  .worked-at-row-button:hover .worked-at-row-role,
+  .worked-at-row-button:hover .worked-at-row-period {
+    color: var(--worked-at-hover-ink, var(--text-black, #070210));
+  }
 }
 
 .worked-at-row[data-selected="true"] .worked-at-row-bg:after,
@@ -223,15 +232,10 @@
   background: var(--worked-at-active-bg, var(--foreground, #fff));
 }
 
-.worked-at-row-button:hover .worked-at-row-title,
 .worked-at-row[data-selected="true"] .worked-at-row-title,
-.worked-at-row-button:hover .worked-at-row-mark,
 .worked-at-row[data-selected="true"] .worked-at-row-mark,
-.worked-at-row-button:hover .worked-at-row-index,
 .worked-at-row[data-selected="true"] .worked-at-row-index,
-.worked-at-row-button:hover .worked-at-row-role,
 .worked-at-row[data-selected="true"] .worked-at-row-role,
-.worked-at-row-button:hover .worked-at-row-period,
 .worked-at-row[data-selected="true"] .worked-at-row-period {
   color: var(--worked-at-hover-ink, var(--text-black, #070210));
 }

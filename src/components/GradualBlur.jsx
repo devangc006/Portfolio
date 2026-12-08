@@ -126,6 +126,25 @@ function GradualBlur(props) {
   const responsiveHeight = useResponsiveDimension(config.responsive, config, 'height')
   const responsiveWidth = useResponsiveDimension(config.responsive, config, 'width')
 
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' &&
+    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+  )
+
+  useEffect(() => {
+    if (!config.responsive) return
+    const checkViewport = debounce(() => {
+      setIsMobileViewport(
+        window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches
+      )
+    }, 100)
+    window.addEventListener('resize', checkViewport, { passive: true })
+    return () => window.removeEventListener('resize', checkViewport)
+  }, [config.responsive])
+
+  const effectiveDivCount =
+    config.responsive && isMobileViewport ? Math.min(config.divCount, 3) : config.divCount
+
   const isScrollAnimated = config.animated === 'scroll'
   const isPageTarget = config.target === 'page'
   const isVisible = useIntersectionObserver(
@@ -135,7 +154,7 @@ function GradualBlur(props) {
 
   const blurDivs = useMemo(() => {
     const divs = []
-    const increment = 100 / config.divCount
+    const increment = 100 / effectiveDivCount
     const currentStrength =
       isHovered && config.hoverIntensity
         ? config.strength * config.hoverIntensity
@@ -143,11 +162,11 @@ function GradualBlur(props) {
     const curveFunc = CURVE_FUNCTIONS[config.curve] || CURVE_FUNCTIONS.linear
     const direction = getGradientDirection(config.position)
 
-    for (let i = 1; i <= config.divCount; i++) {
-      const progress = curveFunc(i / config.divCount)
+    for (let i = 1; i <= effectiveDivCount; i++) {
+      const progress = curveFunc(i / effectiveDivCount)
       const blurValue = config.exponential
         ? Math.pow(2, progress * 4) * 0.0625 * currentStrength
-        : 0.0625 * (progress * config.divCount + 1) * currentStrength
+        : 0.0625 * (progress * effectiveDivCount + 1) * currentStrength
 
       const p1 = Math.round((increment * i - increment) * 10) / 10
       const p2 = Math.round(increment * i * 10) / 10
@@ -182,7 +201,7 @@ function GradualBlur(props) {
     }
 
     return divs
-  }, [config, isHovered, isPageTarget, isScrollAnimated])
+  }, [config, effectiveDivCount, isHovered, isPageTarget, isScrollAnimated])
 
   const containerStyle = useMemo(() => {
     const isVertical = config.position === 'top' || config.position === 'bottom'
@@ -239,9 +258,25 @@ function GradualBlur(props) {
     if (!el || !inner) return
 
     let rafId = 0
+    let maxScroll = 0
+    let lastFactor = -1
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 
+    const measureBounds = () => {
+      const viewportH =
+        window.visualViewport?.height ||
+        window.innerHeight ||
+        document.documentElement.clientHeight
+      const docHeight = Math.max(
+        document.documentElement.scrollHeight,
+        document.body?.scrollHeight || 0
+      )
+      maxScroll = Math.max(0, docHeight - viewportH)
+    }
+
     const applyLayerFactor = (factor) => {
+      if (Math.abs(factor - lastFactor) < 0.002) return
+      lastFactor = factor
       const visible = factor > 0.001
       el.style.visibility = visible ? 'visible' : 'hidden'
       const layerOpacity = String(factor * config.opacity)
@@ -259,15 +294,6 @@ function GradualBlur(props) {
         document.documentElement.scrollTop || 0,
         document.body?.scrollTop || 0
       )
-      const viewportH =
-        window.visualViewport?.height ||
-        window.innerHeight ||
-        document.documentElement.clientHeight
-      const docHeight = Math.max(
-        document.documentElement.scrollHeight,
-        document.body?.scrollHeight || 0
-      )
-      const maxScroll = Math.max(0, docHeight - viewportH)
       const remaining = Math.max(0, maxScroll - scrollY)
 
       if (maxScroll <= 8) {
@@ -288,16 +314,22 @@ function GradualBlur(props) {
       if (!rafId) rafId = requestAnimationFrame(updateOpacity)
     }
 
+    const onResize = () => {
+      measureBounds()
+      onScroll()
+    }
+
+    measureBounds()
     updateOpacity()
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('scroll', onScroll, { passive: true, capture: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-    window.visualViewport?.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true })
     window.visualViewport?.addEventListener('scroll', onScroll, { passive: true })
 
     let resizeObs
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObs = new ResizeObserver(onScroll)
+      resizeObs = new ResizeObserver(onResize)
       resizeObs.observe(document.documentElement)
     }
 
@@ -305,12 +337,12 @@ function GradualBlur(props) {
       if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('scroll', onScroll, { capture: true })
-      window.removeEventListener('resize', onScroll)
-      window.visualViewport?.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
       window.visualViewport?.removeEventListener('scroll', onScroll)
       resizeObs?.disconnect()
     }
-  }, [isPageTarget, isScrollAnimated, config.position, config.opacity, config.divCount, blurDivs])
+  }, [isPageTarget, isScrollAnimated, config.position, config.opacity, effectiveDivCount, blurDivs])
 
   return (
     <div

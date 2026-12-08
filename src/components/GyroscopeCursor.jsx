@@ -132,7 +132,16 @@ const getReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const GyroscopeCursor = forwardRef(function GyroscopeCursor(
+const subscribeFinePointer = (callback) => {
+  const mql = window.matchMedia('(pointer: fine)')
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
+
+const getFinePointer = () =>
+  typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+
+const GyroscopeCursorInner = forwardRef(function GyroscopeCursorInner(
   {
     // Color customization matching site theme
     color = '#dce6ed', // Ice-blue on dark surfaces (Moody theme default)
@@ -1260,6 +1269,21 @@ const GyroscopeCursor = forwardRef(function GyroscopeCursor(
       </div>
     </div>
   )
+})
+
+const GyroscopeCursor = forwardRef(function GyroscopeCursor(props, ref) {
+  const hasFinePointer = useSyncExternalStore(
+    subscribeFinePointer,
+    getFinePointer,
+    () => false
+  )
+
+  // Skip mounting custom cursor DOM, style rules, and listeners on touch-only mobile devices
+  if (!props.children && !props.autoplay && (props.disabled || !hasFinePointer)) {
+    return null
+  }
+
+  return <GyroscopeCursorInner ref={ref} {...props} />
 })
 
 export default GyroscopeCursor

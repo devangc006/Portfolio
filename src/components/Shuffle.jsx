@@ -90,13 +90,16 @@ const Shuffle = ({
       }
 
       const el = ref.current
+      const isFineHover =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(hover: hover) and (pointer: fine)').matches
       const mode = effect === 'flip' || effect === 'blur' ? effect : 'slide'
       const isVertical = shuffleDirection === 'up' || shuffleDirection === 'down'
       const axis = isVertical ? 'y' : 'x'
       const forward = shuffleDirection === 'right' || shuffleDirection === 'down'
-      const rolls = Math.max(1, Math.floor(shuffleTimes))
-      const blurred = mode === 'blur' || (mode === 'slide' && motionBlur)
-      const local = triggerOnHover && hoverRadius > 0
+      const rolls = Math.max(1, Math.floor(isFineHover ? shuffleTimes : Math.min(shuffleTimes, 3)))
+      const blurred = isFineHover && (mode === 'blur' || (mode === 'slide' && motionBlur))
+      const local = isFineHover && triggerOnHover && hoverRadius > 0
       const uid = Math.random().toString(36).slice(2, 9)
       const running = new Set()
       const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, seen: false }
@@ -587,7 +590,7 @@ const Shuffle = ({
       }
 
       const armHover = () => {
-        if (!triggerOnHover) return
+        if (!triggerOnHover || !isFineHover) return
         removeHover()
         if (local) {
           window.addEventListener('pointermove', handlePointerMove, { passive: true })

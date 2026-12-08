@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 const SVG_NOISE_DATA_URI =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E\")"
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E\")"
 
 export const BACKGROUND_VARIANTS = {
   moody: {
@@ -88,6 +88,23 @@ const BACKGROUND_STYLES = `
     animation-play-state: paused !important;
   }
 
+  @media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
+    .mesh-blob {
+      filter: none !important;
+      will-change: auto !important;
+    }
+    .mesh-blob-rim {
+      filter: blur(24px) !important;
+      will-change: auto !important;
+    }
+    .moody-sweep-drift,
+    .moody-glow-breathe,
+    .moody-shadow-sway,
+    .autumn-arc-breathe {
+      animation: none !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .moody-sweep-drift,
     .moody-glow-breathe,
@@ -124,6 +141,21 @@ export default function DarkMoodyBackground({
   const isAutumn = activeVariant === 'autumn'
   const clampedNoiseOpacity = Math.min(0.05, Math.max(0.03, noiseOpacity))
 
+  // Keep only the active theme mounted at rest; mount the other on demand during crossfade
+  const [mountMoody, setMountMoody] = useState(!isAutumn)
+  const [mountAutumn, setMountAutumn] = useState(isAutumn)
+
+  useEffect(() => {
+    if (isAutumn) {
+      setMountAutumn(true)
+      const timer = setTimeout(() => setMountMoody(false), 750)
+      return () => clearTimeout(timer)
+    }
+    setMountMoody(true)
+    const timer = setTimeout(() => setMountAutumn(false), 750)
+    return () => clearTimeout(timer)
+  }, [isAutumn])
+
   const handleToggle = () => {
     const next = isAutumn ? 'moody' : 'autumn'
     if (variant === undefined) {
@@ -145,8 +177,10 @@ export default function DarkMoodyBackground({
       <div
         aria-hidden="true"
         className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none bg-[#02060c]"
+        style={{ contain: 'strict', transform: 'translateZ(0)' }}
       >
         {/* === Theme 1: Dark Moody (Obsidian / Steel-Cerulean / Ice-Blue) === */}
+        {mountMoody && (
         <div
           className={`absolute inset-0 bg-[#02060c] transform-gpu transition-opacity duration-700 ease-in-out ${
             isAutumn ? 'opacity-0 bg-theme-paused' : 'opacity-100'
@@ -154,7 +188,7 @@ export default function DarkMoodyBackground({
         >
           {/* Top-Right & Upper Atmosphere: Pale ice-blue (#dce6ed -> #c5d5e0) melting into cerulean */}
           <div
-            className={`absolute -top-[16%] -right-[12%] h-[68vh] w-[72vw] min-w-[460px] rounded-full blur-[110px] will-change-transform ${
+            className={`mesh-blob absolute -top-[16%] -right-[12%] h-[68vh] w-[72vw] min-w-[460px] rounded-full blur-[110px] will-change-transform ${
               animated ? 'moody-glow-breathe' : ''
             }`}
             style={{
@@ -165,7 +199,7 @@ export default function DarkMoodyBackground({
 
           {/* Top-Left Corner Highlight: Diffused pale ice-blue & misty white glow */}
           <div
-            className={`absolute -top-[14%] -left-[12%] h-[56vh] w-[50vw] min-w-[340px] rounded-full blur-[105px] will-change-transform ${
+            className={`mesh-blob absolute -top-[14%] -left-[12%] h-[56vh] w-[50vw] min-w-[340px] rounded-full blur-[105px] will-change-transform ${
               animated ? 'moody-glow-breathe' : ''
             }`}
             style={{
@@ -176,7 +210,7 @@ export default function DarkMoodyBackground({
 
           {/* Mid-tone Sweep: Large organic steel/cerulean blue (#1a4b6e -> #2b6b94) */}
           <div
-            className={`absolute top-[4%] left-[8%] h-[72vh] w-[92vw] min-w-[600px] rounded-full blur-[125px] will-change-transform ${
+            className={`mesh-blob absolute top-[4%] left-[8%] h-[72vh] w-[92vw] min-w-[600px] rounded-full blur-[125px] will-change-transform ${
               animated ? 'moody-sweep-drift' : 'rotate-[14deg]'
             }`}
             style={{
@@ -187,7 +221,7 @@ export default function DarkMoodyBackground({
 
           {/* Mid-Right Cerulean Bloom */}
           <div
-            className={`absolute top-[24%] -right-[10%] h-[54vh] w-[56vw] min-w-[400px] rounded-full blur-[120px] will-change-transform ${
+            className={`mesh-blob absolute top-[24%] -right-[10%] h-[54vh] w-[56vw] min-w-[400px] rounded-full blur-[120px] will-change-transform ${
               animated ? 'moody-glow-breathe' : ''
             }`}
             style={{
@@ -198,7 +232,7 @@ export default function DarkMoodyBackground({
 
           {/* Deep Obsidian (#02060c) Lower-Left Shadow Mass */}
           <div
-            className={`absolute -bottom-[24%] -left-[18%] h-[78vh] w-[76vw] min-w-[460px] rounded-full blur-[115px] will-change-transform ${
+            className={`mesh-blob absolute -bottom-[24%] -left-[18%] h-[78vh] w-[76vw] min-w-[460px] rounded-full blur-[115px] will-change-transform ${
               animated ? 'moody-shadow-sway' : ''
             }`}
             style={{
@@ -209,7 +243,7 @@ export default function DarkMoodyBackground({
 
           {/* Deep Obsidian (#02060c) Bottom & Lower-Right Mass */}
           <div
-            className={`absolute -bottom-[28%] -right-[14%] h-[56vh] w-[78vw] min-w-[480px] rounded-full blur-[120px] will-change-transform ${
+            className={`mesh-blob absolute -bottom-[28%] -right-[14%] h-[56vh] w-[78vw] min-w-[480px] rounded-full blur-[120px] will-change-transform ${
               animated ? 'moody-shadow-sway' : ''
             }`}
             style={{
@@ -229,8 +263,10 @@ export default function DarkMoodyBackground({
             }}
           />
         </div>
+        )}
 
         {/* === Theme 2: Autumn (Burgundy / Crimson / Burnt Orange / Terracotta-Apricot) === */}
+        {mountAutumn && (
         <div
           className={`absolute inset-0 bg-[#2e0715] transform-gpu transition-opacity duration-700 ease-in-out ${
             isAutumn ? 'opacity-100' : 'opacity-0 bg-theme-paused'
@@ -247,7 +283,7 @@ export default function DarkMoodyBackground({
 
           {/* Lower-Right Glowing Amber-Orange Accent */}
           <div
-            className={`absolute -bottom-[16%] -right-[10%] h-[62vh] w-[58vw] min-w-[380px] rounded-full blur-[100px] will-change-transform ${
+            className={`mesh-blob absolute -bottom-[16%] -right-[10%] h-[62vh] w-[58vw] min-w-[380px] rounded-full blur-[100px] will-change-transform ${
               animated ? 'moody-glow-breathe' : ''
             }`}
             style={{
@@ -258,7 +294,7 @@ export default function DarkMoodyBackground({
 
           {/* Sweeping Curved Crimson-Burgundy Dome with Fiery Burnt-Orange Rim */}
           <div
-            className={`absolute -bottom-[24%] -left-[32%] h-[132vh] w-[112vw] min-w-[640px] rounded-full blur-[72px] will-change-transform ${
+            className={`mesh-blob-rim absolute -bottom-[24%] -left-[32%] h-[132vh] w-[112vw] min-w-[640px] rounded-full blur-[72px] will-change-transform ${
               animated ? 'autumn-arc-breathe' : ''
             }`}
             style={{
@@ -269,7 +305,7 @@ export default function DarkMoodyBackground({
 
           {/* Soft Deep Burgundy-Plum Bottom-Left Anchor for crisp light text contrast */}
           <div
-            className={`absolute -bottom-[22%] -left-[18%] h-[80vh] w-[72vw] min-w-[440px] rounded-full blur-[110px] will-change-transform ${
+            className={`mesh-blob absolute -bottom-[22%] -left-[18%] h-[80vh] w-[72vw] min-w-[440px] rounded-full blur-[110px] will-change-transform ${
               animated ? 'moody-shadow-sway' : ''
             }`}
             style={{
@@ -278,6 +314,7 @@ export default function DarkMoodyBackground({
             }}
           />
         </div>
+        )}
 
         {/* Subtle SVG noise/grain overlay (3%–5%) across both themes */}
         <div

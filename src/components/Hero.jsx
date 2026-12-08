@@ -8,12 +8,14 @@ const HERO_THEME = {
     fillColor: '#dce6ed',
     accentColor: '#64e8ff',
     dropShadow: 'drop-shadow(0 4px 24px rgba(2, 6, 12, 0.35))',
+    textShadow: '0 4px 24px rgba(2, 6, 12, 0.35)',
   },
   autumn: {
     strokeColor: '#ffeed6',
     fillColor: '#ffeed6',
     accentColor: '#ee6b24',
     dropShadow: 'drop-shadow(0 4px 24px rgba(42, 7, 20, 0.24))',
+    textShadow: '0 4px 24px rgba(42, 7, 20, 0.24)',
   },
 }
 
@@ -57,7 +59,7 @@ export default function Hero({ bgVariant = 'moody' }) {
         <div className="sm:flex-1 flex items-center sm:justify-center">
           <p
             className="hero-degree-label font-heading text-lg sm:text-xl md:text-2xl lg:text-[1.75rem] uppercase tracking-[0.14em] sm:tracking-[0.12em] leading-[1.2] sm:leading-[1.15] text-white text-left"
-            style={{ filter: palette.dropShadow }}
+            style={{ textShadow: palette.textShadow }}
           >
             <span className="block font-semibold">Computer Science</span>
             <span className="block mt-0.5 sm:mt-0 font-medium text-white/85">
@@ -93,7 +95,7 @@ export default function Hero({ bgVariant = 'moody' }) {
             color={palette.fillColor}
             accentColor={palette.accentColor}
             className="hero-shuffle font-heading text-[1.375rem] sm:text-2xl md:text-3xl font-semibold tracking-[0.11em] sm:tracking-[0.14em]"
-            style={{ filter: palette.dropShadow }}
+            style={{ textShadow: palette.textShadow }}
           />
         </div>
 
@@ -101,7 +103,7 @@ export default function Hero({ bgVariant = 'moody' }) {
           {HERO_PILLARS.map((item) => (
             <li
               key={item}
-              className="inline-flex items-center gap-2 rounded-sm border border-white/15 bg-black/30 px-3 py-2 backdrop-blur-sm sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+              className="inline-flex items-center gap-2 rounded-sm border border-white/15 bg-[#02060c]/55 px-3 py-2 sm:border-0 sm:bg-transparent sm:p-0"
             >
               <span
                 aria-hidden="true"

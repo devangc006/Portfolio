@@ -350,6 +350,14 @@
   }
 }
 
+@media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
+  .works-page__glow {
+    filter: none;
+    will-change: auto;
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .works-page__glow--one,
   .works-page__glow--two,

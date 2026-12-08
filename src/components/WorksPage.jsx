@@ -65,6 +65,8 @@ export default function WorksPage() {
                     <img
                       src={item.image}
                       alt={item.title}
+                      loading={offset < 2 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="works-card__image"
                     />
                     <span className="works-card__index">
