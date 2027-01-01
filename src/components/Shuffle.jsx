@@ -59,12 +59,14 @@ const Shuffle = ({
   }, [accentColor])
 
   useEffect(() => {
+    let cancelled = false
     if ('fonts' in document) {
       if (document.fonts.status === 'loaded') setFontsLoaded(true)
-      else document.fonts.ready.then(() => setFontsLoaded(true))
+      else document.fonts.ready.then(() => { if (!cancelled) setFontsLoaded(true) })
     } else {
       setFontsLoaded(true)
     }
+    return () => { cancelled = true }
   }, [])
 
   const scrollTriggerStart = useMemo(() => {
@@ -109,6 +111,8 @@ const Shuffle = ({
       let blurMax = 0
       let moveFrame = 0
       let unhover = null
+      let inView = true
+      let viewObs = null
 
       const pick = (fallback) =>
         scrambleCharset
@@ -539,7 +543,7 @@ const Shuffle = ({
 
       const scan = () => {
         moveFrame = 0
-        if (playingRef.current || !cells.length) return
+        if (!inView || playingRef.current || !cells.length) return
         const moved = pointer.seen
           ? Math.hypot(pointer.x - pointer.lastX, pointer.y - pointer.lastY)
           : 0
@@ -593,9 +597,20 @@ const Shuffle = ({
         if (!triggerOnHover || !isFineHover) return
         removeHover()
         if (local) {
+          if (typeof IntersectionObserver !== 'undefined') {
+            viewObs = new IntersectionObserver(
+              ([entry]) => {
+                inView = entry.isIntersecting
+              },
+              { rootMargin: '120px' }
+            )
+            viewObs.observe(el)
+          }
           window.addEventListener('pointermove', handlePointerMove, { passive: true })
           unhover = () => {
             window.removeEventListener('pointermove', handlePointerMove)
+            viewObs?.disconnect()
+            viewObs = null
             cancelAnimationFrame(moveFrame)
             moveFrame = 0
           }

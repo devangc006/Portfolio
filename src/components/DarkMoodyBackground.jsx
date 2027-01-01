@@ -7,138 +7,27 @@ export const BACKGROUND_VARIANTS = {
   moody: {
     id: 'moody',
     label: 'Moody',
-    swatch: 'linear-gradient(135deg, #dce6ed 0%, #2b6b94 55%, #02060c 100%)',
   },
   autumn: {
     id: 'autumn',
     label: 'Autumn',
-    swatch: 'linear-gradient(135deg, #e68d52 0%, #d94b16 52%, #3b0a1a 100%)',
   },
 }
-
-const BACKGROUND_STYLES = `
-  @keyframes moodySweepDrift {
-    0% {
-      transform: translate3d(0%, 0%, 0) rotate(14deg) scale(1);
-    }
-    50% {
-      transform: translate3d(1.5%, -1.5%, 0) rotate(15.5deg) scale(1.03);
-    }
-    100% {
-      transform: translate3d(-1.5%, 1.5%, 0) rotate(12.5deg) scale(0.985);
-    }
-  }
-
-  @keyframes moodyGlowBreathe {
-    0% {
-      transform: translate3d(0%, 0%, 0) scale(1);
-      opacity: 0.94;
-    }
-    50% {
-      transform: translate3d(1.5%, 1.2%, 0) scale(1.035);
-      opacity: 1;
-    }
-    100% {
-      transform: translate3d(-1.2%, -1%, 0) scale(0.985);
-      opacity: 0.92;
-    }
-  }
-
-  @keyframes moodyShadowSway {
-    0% {
-      transform: translate3d(0%, 0%, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(-1.2%, -1%, 0) scale(1.02);
-    }
-    100% {
-      transform: translate3d(1.2%, 1%, 0) scale(0.99);
-    }
-  }
-
-  @keyframes autumnArcBreathe {
-    0% {
-      transform: translate3d(0%, 0%, 0) scale(1);
-    }
-    50% {
-      transform: translate3d(1.2%, -1%, 0) scale(1.025);
-    }
-    100% {
-      transform: translate3d(-1%, 1%, 0) scale(0.99);
-    }
-  }
-
-  .moody-sweep-drift {
-    animation: moodySweepDrift 20s ease-in-out infinite alternate;
-  }
-
-  .moody-glow-breathe {
-    animation: moodyGlowBreathe 22s ease-in-out infinite alternate;
-  }
-
-  .moody-shadow-sway {
-    animation: moodyShadowSway 24s ease-in-out infinite alternate;
-  }
-
-  .autumn-arc-breathe {
-    animation: autumnArcBreathe 21s ease-in-out infinite alternate;
-  }
-
-  .bg-theme-paused * {
-    animation-play-state: paused !important;
-  }
-
-  @media (max-width: 767.98px), (hover: none) and (pointer: coarse) {
-    .mesh-blob {
-      filter: none !important;
-      will-change: auto !important;
-    }
-    .mesh-blob-rim {
-      filter: blur(24px) !important;
-      will-change: auto !important;
-    }
-    .moody-sweep-drift,
-    .moody-glow-breathe,
-    .moody-shadow-sway,
-    .autumn-arc-breathe {
-      animation: none !important;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .moody-sweep-drift,
-    .moody-glow-breathe,
-    .moody-shadow-sway,
-    .autumn-arc-breathe {
-      animation: none !important;
-      transform: none !important;
-    }
-  }
-`
 
 /**
  * Full-screen atmospheric mesh gradient background wrapper supporting both:
  * - "moody": Deep obsidian (#02060c), diagonal steel/cerulean sweep (#1a4b6e–#2b6b94), and ice-blue corners (#c5d5e0–#dce6ed)
  * - "autumn": Deep plum-burgundy (#2e0715), fiery crimson-orange curved rim (#c93712–#ee6b24), and warm terracotta-apricot (#e68d52)
- * Finished with a subtle monochrome SVG grain overlay and optional theme toggle.
+ * Finished with a subtle monochrome SVG grain overlay.
  */
 export default function DarkMoodyBackground({
   children,
   className = '',
-  variant,
-  defaultVariant = 'moody',
-  onVariantChange,
-  showToggle = false,
+  variant = 'moody',
   animated = true,
   noiseOpacity = 0.04,
 }) {
-  const [internalVariant, setInternalVariant] = useState(
-    defaultVariant === 'autumn' ? 'autumn' : 'moody'
-  )
-
-  const activeVariant =
-    variant === 'autumn' || variant === 'moody' ? variant : internalVariant
-  const isAutumn = activeVariant === 'autumn'
+  const isAutumn = variant === 'autumn'
   const clampedNoiseOpacity = Math.min(0.05, Math.max(0.03, noiseOpacity))
 
   // Keep only the active theme mounted at rest; mount the other on demand during crossfade
@@ -156,14 +45,6 @@ export default function DarkMoodyBackground({
     return () => clearTimeout(timer)
   }, [isAutumn])
 
-  const handleToggle = () => {
-    const next = isAutumn ? 'moody' : 'autumn'
-    if (variant === undefined) {
-      setInternalVariant(next)
-    }
-    onVariantChange?.(next)
-  }
-
   return (
     <div
       className={`relative isolate z-0 min-h-screen w-full text-[#f8fafc] ${className}`.trim()}
@@ -171,8 +52,6 @@ export default function DarkMoodyBackground({
         '--bg-heading-ink': isAutumn ? '#ffeed6' : '#dce6ed',
       }}
     >
-      <style>{BACKGROUND_STYLES}</style>
-
       {/* Fixed Atmospheric Mesh Layer */}
       <div
         aria-hidden="true"
@@ -327,26 +206,6 @@ export default function DarkMoodyBackground({
           }}
         />
       </div>
-
-      {/* Optional Built-in Floating Theme Toggle for standalone usage */}
-      {showToggle && (
-        <div className="fixed bottom-5 right-5 z-50">
-          <button
-            type="button"
-            onClick={handleToggle}
-            aria-pressed={isAutumn}
-            aria-label={`Switch background theme (current: ${BACKGROUND_VARIANTS[activeVariant].label})`}
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#02060c]/60 px-3.5 py-2 text-xs font-medium tracking-wider uppercase text-[#f8fafc] backdrop-blur-md transition hover:border-white/40 hover:bg-[#02060c]/80 cursor-pointer"
-          >
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 rounded-full border border-white/30"
-              style={{ background: BACKGROUND_VARIANTS[activeVariant].swatch }}
-            />
-            <span>{BACKGROUND_VARIANTS[activeVariant].label}</span>
-          </button>
-        </div>
-      )}
 
       {children}
     </div>

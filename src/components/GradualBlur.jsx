@@ -18,23 +18,7 @@ const DEFAULT_CONFIG = {
   style: {},
 }
 
-export const PRESETS = {
-  top: { position: 'top', height: '6rem' },
-  bottom: { position: 'bottom', height: '6rem' },
-  left: { position: 'left', height: '6rem' },
-  right: { position: 'right', height: '6rem' },
-  subtle: { height: '4rem', strength: 1, opacity: 0.8, divCount: 3 },
-  intense: { height: '10rem', strength: 4, divCount: 8, exponential: true },
-  smooth: { height: '8rem', curve: 'bezier', divCount: 10 },
-  sharp: { height: '5rem', curve: 'linear', divCount: 4 },
-  header: { position: 'top', height: '8rem', curve: 'ease-out' },
-  footer: { position: 'bottom', height: '8rem', curve: 'ease-out' },
-  sidebar: { position: 'left', height: '6rem', strength: 2.5 },
-  'page-header': { position: 'top', height: '10rem', target: 'page', strength: 3 },
-  'page-footer': { position: 'bottom', height: '10rem', target: 'page', strength: 3 },
-}
-
-export const CURVE_FUNCTIONS = {
+const CURVE_FUNCTIONS = {
   linear: (p) => p,
   bezier: (p) => p * p * (3 - 2 * p),
   'ease-in': (p) => p * p,
@@ -118,28 +102,23 @@ function GradualBlur(props) {
   const innerRef = useRef(null)
   const [isHovered, setIsHovered] = useState(false)
 
-  const config = useMemo(() => {
-    const presetConfig = props.preset && PRESETS[props.preset] ? PRESETS[props.preset] : {}
-    return mergeConfigs(DEFAULT_CONFIG, presetConfig, props)
-  }, [props])
+  const config = useMemo(() => mergeConfigs(DEFAULT_CONFIG, props), [props])
 
   const responsiveHeight = useResponsiveDimension(config.responsive, config, 'height')
   const responsiveWidth = useResponsiveDimension(config.responsive, config, 'width')
 
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' &&
-    (window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches)
+    window.matchMedia('(max-width: 768px), (pointer: coarse)').matches
   )
 
   useEffect(() => {
     if (!config.responsive) return
-    const checkViewport = debounce(() => {
-      setIsMobileViewport(
-        window.innerWidth <= 768 || window.matchMedia('(pointer: coarse)').matches
-      )
-    }, 100)
-    window.addEventListener('resize', checkViewport, { passive: true })
-    return () => window.removeEventListener('resize', checkViewport)
+    const mql = window.matchMedia('(max-width: 768px), (pointer: coarse)')
+    const onChange = () => setIsMobileViewport(mql.matches)
+    onChange()
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
   }, [config.responsive])
 
   const effectiveDivCount =
@@ -322,7 +301,6 @@ function GradualBlur(props) {
     measureBounds()
     updateOpacity()
     window.addEventListener('scroll', onScroll, { passive: true })
-    document.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('resize', onResize, { passive: true })
     window.visualViewport?.addEventListener('resize', onResize, { passive: true })
     window.visualViewport?.addEventListener('scroll', onScroll, { passive: true })
@@ -336,7 +314,6 @@ function GradualBlur(props) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
-      document.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', onResize)
       window.visualViewport?.removeEventListener('resize', onResize)
       window.visualViewport?.removeEventListener('scroll', onScroll)

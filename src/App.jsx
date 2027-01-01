@@ -4,7 +4,6 @@ import { SoundProvider } from './context/SoundContext'
 import { MenuProvider, useMenu } from './context/MenuContext'
 
 import LandscapeNotice from './components/LandscapeNotice'
-import GyroscopeCursor from './components/GyroscopeCursor'
 import DarkMoodyBackground from './components/DarkMoodyBackground'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -14,21 +13,6 @@ import GradualBlur from './components/GradualBlur'
 
 const WorkedAt = lazy(() => import('./components/WorkedAt'))
 const WorksPage = lazy(() => import('./components/WorksPage'))
-
-const CURSOR_THEME = {
-  moody: {
-    color: '#dce6ed',
-    outlineColor: '#02060c',
-    lightColor: '#02060c',
-    lightOutlineColor: '#dce6ed',
-  },
-  autumn: {
-    color: '#ffeed6',
-    outlineColor: '#2e0715',
-    lightColor: '#2e0715',
-    lightOutlineColor: '#ffeed6',
-  },
-}
 
 function PortfolioMain() {
   const [pathname, setPathname] = useState(
@@ -45,7 +29,10 @@ function PortfolioMain() {
   const { isOpen } = useMenu()
   const lenisRef = useRef(null)
   const isOpenRef = useRef(isOpen)
-  isOpenRef.current = isOpen
+
+  useEffect(() => {
+    isOpenRef.current = isOpen
+  }, [isOpen])
 
   const toggleBgVariant = () => {
     setBgVariant((prev) => {
@@ -151,14 +138,11 @@ function PortfolioMain() {
   }, [isOpen])
 
   return (
-    <DarkMoodyBackground variant={bgVariant} onVariantChange={setBgVariant}>
+    <DarkMoodyBackground variant={bgVariant}>
       <div id="scroll-container" className="relative min-h-screen bg-transparent text-[var(--foreground)] selection:bg-[var(--primary-green-neon)] selection:text-black">
         <div id="scroll-content">
           {/* Mobile orientation block */}
           <LandscapeNotice />
-
-          {/* Gyroscope Cursor with adaptive background theme */}
-          <GyroscopeCursor {...(CURSOR_THEME[bgVariant] || CURSOR_THEME.moody)} />
 
           {/* Sticky Navbar */}
           <Navbar

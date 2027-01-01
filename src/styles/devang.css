@@ -14,7 +14,6 @@
   --text-black: #070210;
   --text-white: #ffffff;
   --text-grey-1: #747785;
-  --text-white-grey: #b0b4c0;
 }
 
 body {
@@ -24,59 +23,4 @@ body {
   overflow-x: clip;
   margin: 0;
   padding: 0;
-}
-
-/* ==========================================================================
-   Section Layout & Stacking
-   ========================================================================== */
-
-/* 1. Hero Section */
-.home-hero {
-  background: transparent;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-/* 2. Stat & Snap-shots Section */
-.stat-stage {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  position: relative !important;
-  z-index: 10 !important;
-  background-color: transparent !important;
-  width: 100%;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-/* 3. Worked At Section */
-.worked-at-stage {
-  margin-top: 0 !important;
-  position: relative !important;
-  z-index: 30 !important;
-  background-color: transparent !important;
-}
-
-.worked-at {
-  background-color: transparent !important;
-  min-height: 100vh;
-  padding: 6rem 2rem 4rem !important;
-}
-
-/* 4. Footer Section */
-.footer-dock {
-  position: relative !important;
-  z-index: 40 !important;
-  background-color: transparent !important;
-  color: #f5f0eb !important;
-}
-
-.site-footer {
-  background-color: transparent !important;
-  color: #f5f0eb !important;
-  position: relative;
-  padding: 4rem 2rem 2rem;
 }

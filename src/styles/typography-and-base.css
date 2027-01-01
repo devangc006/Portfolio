@@ -219,32 +219,15 @@
 }
 
 :root {
-  --accent: #ff3b00;
-  --background: #0a0a0a;
   --foreground: #f5f0eb;
   --background-bg-0: #000;
-  --background-bg-1: #070707;
-  --background-bg-2: #0c0c0d;
-  --background-bg-3: #e7eedf;
   --background-stroke-1: #25272f;
   --background-stroke-2: #131418;
-  --divider-line: #131215;
-  --accent-notch: #f75049;
-  --primary-orange: #f75049;
   --primary-green-neon: #9df133;
   --section-heading-weight: 500;
-  --primary-green-box: #84c72f;
-  --primary-green-box-stroke: #599f00;
-  --primary-green-line: #93e727;
-  --tertiary-purple: #54339d;
-  --tertiary-purple-vivid: #905cff;
-  --primary-cyan-neon: #64e8ff;
   --text-grey-1: #747785;
   --text-white: #fff;
-  --text-white-grey: #b0b4c0;
   --text-black: #070210;
-  --primary-green-divider: #8fd92f;
-  --background-bg-hover-green: #1c2d06;
 }
 
 @layer base {
@@ -278,15 +261,6 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
     }
-    [data-gsap] {
-      opacity: 1 !important;
-      clip-path: none !important;
-      transform: none !important;
-    }
-  }
-  ::selection {
-    background: var(--accent);
-    color: var(--background);
   }
 }
 
@@ -339,19 +313,4 @@
 .landscape-block-icon {
   flex-shrink: 0;
   margin-left: -0.0975rem;
-}
-
-.footer-dock {
-  z-index: -1;
-  position: sticky;
-  bottom: 0;
-}
-@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
-  .footer-dock {
-    --footer-sink: 64px;
-  }
-}
-main:has(> .footer-dock) {
-  z-index: 0;
-  position: relative;
 }

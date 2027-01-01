@@ -1,8 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 
 const SoundContext = createContext({
   enabled: true,
   toggle: () => {},
+  playHover: () => {},
+  playClick: () => {},
 })
 
 export function SoundProvider({ children }) {
@@ -26,7 +28,7 @@ export function SoundProvider({ children }) {
     try {
       // Pool for rapid hover sounds (desktop fine-pointer only)
       audioRefs.current.hoverPool = supportsHover
-        ? Array.from({ length: 4 }, () => {
+        ? Array.from({ length: 2 }, () => {
             const a = new Audio('/sound/sound-hover.wav')
             a.volume = 0.4
             a.preload = 'auto'
@@ -34,8 +36,8 @@ export function SoundProvider({ children }) {
           })
         : []
 
-      // Pool for click sounds (fewer instances on mobile)
-      const clickPoolSize = supportsHover ? 4 : 2
+      // Pool for click sounds (minimal instance count on mobile)
+      const clickPoolSize = supportsHover ? 2 : 1
       audioRefs.current.clickPool = Array.from({ length: clickPoolSize }, () => {
         const a = new Audio('/sound/sound-click.wav')
         a.volume = 0.5
@@ -92,14 +94,14 @@ export function SoundProvider({ children }) {
       window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     const handlePointerOver = (e) => {
-      const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
+      const target = e.target?.closest?.('a, button, [data-sfx], .worked-at-row')
       if (target && !target.contains(e.relatedTarget)) {
         playHover()
       }
     }
 
     const handleClick = (e) => {
-      const target = e.target.closest('a, button, [data-sfx], .worked-at-row')
+      const target = e.target?.closest?.('a, button, [data-sfx], .worked-at-row')
       if (target) {
         playClick()
       }
@@ -119,8 +121,13 @@ export function SoundProvider({ children }) {
     }
   }, [initAudio, playHover, playClick])
 
+  const value = useMemo(
+    () => ({ enabled, toggle, playHover, playClick }),
+    [enabled, toggle, playHover, playClick]
+  )
+
   return (
-    <SoundContext.Provider value={{ enabled, toggle, playHover, playClick }}>
+    <SoundContext.Provider value={value}>
       {children}
     </SoundContext.Provider>
   )

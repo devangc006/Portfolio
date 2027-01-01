@@ -1,24 +1,8 @@
 /* Sterling Gate: Kinetic Navigation Styles */
 
-@font-face {
-  font-family: 'PP Neue Corp Tight';
-  src: url('https://cdn.prod.website-files.com/673af51dea86ab95d124c3ee/673b0f5784f7060c0ac05534_PPNeueCorp-TightUltrabold.otf') format('opentype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --color-primary: #9df133;
-  --color-primary-accent: #6366f1;
-  --color-dark: #ffffff;
-  --color-neutral-100: #1b1b26;
-  --color-neutral-200: #262638;
-  --color-neutral-300: #0b0b12;
-  --color-neutral-800: #9df133;
-  --size-container: 1400px;
   --container-padding: 2.5rem;
-  --section-padding: 4rem;
   --gap: 1.75rem;
   --cubic-default: cubic-bezier(0.65, 0.05, 0, 1);
   --menu-padding: 2.25rem;
@@ -296,7 +280,7 @@
   z-index: 2;
   margin: 0;
   text-transform: uppercase;
-  font-family: 'PP Neue Corp Tight', var(--font-rajdhani, 'Rajdhani'), Impact, sans-serif;
+  font-family: var(--font-rajdhani, 'Rajdhani'), sans-serif;
   font-size: clamp(3rem, 7vw, 5.25rem);
   font-weight: 800;
   line-height: 0.85;

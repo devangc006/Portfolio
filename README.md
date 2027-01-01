@@ -16,7 +16,7 @@ project showcases.
 - Selected-work section with horizontal and vertical responsive presentations
 - Dedicated `/works` project showcase
 - Experience, profile statistics, contact, and social sections
-- Gyroscope-aware cursor behavior and a mobile landscape notice
+- Mobile landscape orientation notice
 - Optional synthesized interface and menu sound effects
 - Reduced-motion support and accessible navigation controls
 - Open Graph metadata, favicons, a downloadable CV, and custom web fonts

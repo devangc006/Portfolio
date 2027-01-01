@@ -12,6 +12,11 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
   const containerRef = useRef(null)
   const { isOpen, toggle, close } = useMenu()
   const isFirstRender = useRef(true)
+  const scrollTimerRef = useRef(0)
+
+  useEffect(() => () => {
+    if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current)
+  }, [])
 
   // ESC key handler
   useEffect(() => {
@@ -175,33 +180,26 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
 
   const handleLinkClick = useCallback((e, href) => {
     close()
+    if (scrollTimerRef.current) {
+      window.clearTimeout(scrollTimerRef.current)
+      scrollTimerRef.current = 0
+    }
+
     if (href.startsWith('/')) {
       e.preventDefault()
-      onNavigate?.(href)
-    } else if (href.startsWith('#')) {
-      e.preventDefault()
-      // If currently on a subpage like /works, navigate to home first then scroll to target
-      if (window.location.pathname !== '/' && window.location.pathname !== '') {
-        onNavigate?.('/')
-        setTimeout(() => {
-          if (href === '#' || href === '#top' || href === '#hero' || href === '#about') {
-            const heroEl = document.getElementById('hero') || document.querySelector('.home-hero')
-            if (heroEl) {
-              heroEl.scrollIntoView({ behavior: 'smooth' })
-            } else {
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          } else {
-            const target = document.querySelector(href)
-            if (target) {
-              target.scrollIntoView({ behavior: 'smooth' })
-            }
-          }
-        }, 120)
-        return
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+      const nextPath = href.replace(/\/+$/, '') || '/'
+      if (currentPath === nextPath) {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } else {
+        onNavigate?.(href)
       }
+      return
+    }
 
-      setTimeout(() => {
+    if (href.startsWith('#')) {
+      e.preventDefault()
+      const scrollToTarget = () => {
         if (href === '#' || href === '#top' || href === '#hero' || href === '#about') {
           const heroEl = document.getElementById('hero') || document.querySelector('.home-hero')
           if (heroEl) {
@@ -211,11 +209,17 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
           }
         } else {
           const target = document.querySelector(href)
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth' })
-          }
+          if (target) target.scrollIntoView({ behavior: 'smooth' })
         }
-      }, 50)
+      }
+
+      const isOnSubpage = window.location.pathname !== '/' && window.location.pathname !== ''
+      if (isOnSubpage) {
+        onNavigate?.('/')
+        scrollTimerRef.current = window.setTimeout(scrollToTarget, 120)
+      } else {
+        scrollTimerRef.current = window.setTimeout(scrollToTarget, 50)
+      }
     }
   }, [close, onNavigate])
 
@@ -234,7 +238,7 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
                 aria-label="DEVANG C"
-                className="nav-logo-row"
+                className="nav-logo-row group"
               >
                 <svg
                   width="20"
@@ -366,14 +370,6 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
 
               {/* Ambient Kinetic Shapes */}
               <div className="ambient-background-shapes">
-                {/* Shape 1 - Floating Planets */}
-                <svg className="bg-shape bg-shape-1" viewBox="0 0 400 400" fill="none">
-                  <circle className="shape-element" cx="80" cy="120" r="42" fill="rgba(157, 241, 51, 0.22)" />
-                  <circle className="shape-element" cx="300" cy="80" r="64" fill="rgba(99, 102, 241, 0.18)" />
-                  <circle className="shape-element" cx="200" cy="300" r="82" fill="rgba(236, 72, 153, 0.15)" />
-                  <circle className="shape-element" cx="350" cy="280" r="32" fill="rgba(157, 241, 51, 0.2)" />
-                </svg>
-
                 {/* Shape 2 - Fluid Waves */}
                 <svg className="bg-shape bg-shape-2" viewBox="0 0 400 400" fill="none">
                   <path
@@ -408,54 +404,6 @@ export default function Navbar({ onNavigate, bgVariant = 'moody', onToggleBg }) 
                   <circle className="shape-element" cx="100" cy="350" r="6" fill="rgba(157, 241, 51, 0.35)" />
                   <circle className="shape-element" cx="200" cy="350" r="6" fill="rgba(99, 102, 241, 0.35)" />
                   <circle className="shape-element" cx="300" cy="350" r="6" fill="rgba(236, 72, 153, 0.35)" />
-                </svg>
-
-                {/* Shape 4 - Organic Loops */}
-                <svg className="bg-shape bg-shape-4" viewBox="0 0 400 400" fill="none">
-                  <path
-                    className="shape-element"
-                    d="M100 100 Q150 50, 200 100 Q250 150, 200 200 Q150 250, 100 200 Q50 150, 100 100"
-                    fill="rgba(157, 241, 51, 0.18)"
-                  />
-                  <path
-                    className="shape-element"
-                    d="M250 200 Q300 150, 350 200 Q400 250, 350 300 Q300 350, 250 300 Q200 250, 250 200"
-                    fill="rgba(99, 102, 241, 0.18)"
-                  />
-                </svg>
-
-                {/* Shape 5 - Kinetic Speedlines */}
-                <svg className="bg-shape bg-shape-5" viewBox="0 0 400 400" fill="none">
-                  <line
-                    className="shape-element"
-                    x1="0"
-                    y1="100"
-                    x2="300"
-                    y2="400"
-                    stroke="rgba(157, 241, 51, 0.22)"
-                    strokeWidth="32"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    className="shape-element"
-                    x1="100"
-                    y1="0"
-                    x2="400"
-                    y2="300"
-                    stroke="rgba(99, 102, 241, 0.18)"
-                    strokeWidth="26"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    className="shape-element"
-                    x1="200"
-                    y1="0"
-                    x2="400"
-                    y2="200"
-                    stroke="rgba(236, 72, 153, 0.16)"
-                    strokeWidth="20"
-                    strokeLinecap="round"
-                  />
                 </svg>
               </div>
             </div>

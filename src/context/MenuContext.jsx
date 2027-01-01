@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react'
+import React, { createContext, useContext, useState, useCallback, useMemo } from 'react'
 
 const MenuContext = createContext({
   isOpen: false,
@@ -13,8 +13,10 @@ export function MenuProvider({ children }) {
   const close = useCallback(() => setIsOpen(false), [])
   const toggle = useCallback(() => setIsOpen((prev) => !prev), [])
 
+  const value = useMemo(() => ({ isOpen, open, close, toggle }), [isOpen, open, close, toggle])
+
   return (
-    <MenuContext.Provider value={{ isOpen, open, close, toggle }}>
+    <MenuContext.Provider value={value}>
       {children}
     </MenuContext.Provider>
   )

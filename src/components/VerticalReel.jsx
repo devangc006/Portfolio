@@ -27,9 +27,9 @@ import { REEL_ITEMS } from '../data/works'
 
 const TWO_PI = 2 * Math.PI
 
-export const DEFAULT_ITEMS = REEL_ITEMS
+const DEFAULT_ITEMS = REEL_ITEMS
 
-export const REEL_PRESETS = {
+const REEL_PRESETS = {
   column: {
     direction: 'vertical',
     aspect: 1.6,
@@ -246,11 +246,6 @@ uniform vec3 uPlaceholder;
 
 float sinc(float x) {
   return abs(x) < 1e-4 ? 1.0 - x * x / 6.0 : sin(x) / x;
-}
-
-float roundBox(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
 void main() {
@@ -767,8 +762,11 @@ export const VerticalReel = forwardRef(function VerticalReel(
         return false
       }
 
+      let lastBgConfig = null
       const updateBackgroundColor = () => {
         const bgVal = cfgRef.current.backgroundColor
+        if (bgVal === lastBgConfig) return
+        lastBgConfig = bgVal
         const col = new Color()
         if (parseHexColor(bgVal)) {
           col.setStyle(bgVal, SRGBColorSpace)
@@ -877,10 +875,13 @@ export const VerticalReel = forwardRef(function VerticalReel(
         const quadB = 2 * (kVal * (o[0] * d[0] + o[2] * d[2]) + d[2])
         const quadC = kVal * (o[0] * o[0] + o[2] * o[2]) + 2 * o[2]
         const disc = quadB * quadB - 4 * quadA * quadC
-        const hitT =
-          disc >= 0
-            ? quadC / (-0.5 * (quadB + (quadB < 0 ? -1 : 1) * Math.sqrt(disc)))
-            : -quadB / Math.max(2 * quadA, 1e-12)
+        let hitT
+        if (disc >= 0) {
+          const q = -0.5 * (quadB + (quadB < 0 ? -1 : 1) * Math.sqrt(disc))
+          hitT = Math.abs(q) > 1e-12 ? quadC / q : 0
+        } else {
+          hitT = -quadB / Math.max(2 * quadA, 1e-12)
+        }
 
         const hitX = o[0] + hitT * d[0]
         const hitZ = o[2] + hitT * d[2]
@@ -1251,8 +1252,12 @@ export const VerticalReel = forwardRef(function VerticalReel(
       }
 
       const onPointerMove = (e) => {
+        let shouldRender = false
         if (e.pointerType !== 'touch' && !pointerState) {
-          isHovered = true
+          if (!isHovered) {
+            isHovered = true
+            shouldRender = true
+          }
           const isOver = raycastIndex(e.clientX, e.clientY) !== null
           const cursor = isOver ? 'pointer' : cfgRef.current.draggable ? 'grab' : ''
           if (containerEl.style.cursor !== cursor) containerEl.style.cursor = cursor
@@ -1279,9 +1284,10 @@ export const VerticalReel = forwardRef(function VerticalReel(
             while (pointerState.samples.length > 2 && t - pointerState.samples[0].t > 110) {
               pointerState.samples.shift()
             }
+            shouldRender = true
           }
         }
-        requestRender()
+        if (shouldRender) requestRender()
       }
 
       const onPointerDown = (e) => {
@@ -1349,8 +1355,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
         if (hitIdx === null) return
         const centerIdx = Math.round(springTarget ?? pos)
         if (hitIdx === centerIdx && Math.abs(pos - centerIdx) < 0.2) {
-          const resolvedItem = itmsRef.current[wrapIdx(hitIdx)] ?? wrapIdx(hitIdx)
-          cbs.onSelect(resolvedItem, wrapIdx(hitIdx))
+          cbs.onSelect(wrapIdx(hitIdx))
         } else {
           goToSpring(hitIdx, 0.7 + 0.05 * Math.min(Math.abs(hitIdx - pos), 5), 0.9)
           pauseAutoplay()
@@ -1370,7 +1375,6 @@ export const VerticalReel = forwardRef(function VerticalReel(
         if (!isInsideStack(e.clientX, e.clientY)) return
         e.preventDefault()
         e.stopPropagation()
-        e.lenisStopPropagation = true
         const scale = e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? viewH : 1
         const delta = clamp((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * scale, -240, 240)
         if (Math.abs(delta) < 2) return
@@ -1407,9 +1411,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
           goTo(getCount() - 1)
         } else if (e.key === 'Enter') {
           e.preventDefault()
-          const activeWrap = wrapIdx(Math.round(springTarget ?? pos))
-          const resolvedItem = itmsRef.current[activeWrap] ?? activeWrap
-          cbs.onSelect(resolvedItem, activeWrap)
+          cbs.onSelect(wrapIdx(Math.round(springTarget ?? pos)))
         }
       }
 
@@ -1573,6 +1575,7 @@ export const VerticalReel = forwardRef(function VerticalReel(
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
+      data-lenis-prevent
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === ' ' && e.target === e.currentTarget) {

@@ -14,11 +14,14 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/three')) return 'vendor-three'
-          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-dom')) return 'vendor-motion'
-          if (id.includes('node_modules/gsap')) return 'vendor-gsap'
-          if (id.includes('node_modules/lenis')) return 'vendor-lenis'
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: 'vendor-three', test: /node_modules[\\/]three[\\/]/, priority: 20 },
+            { name: 'vendor-motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 20 },
+            { name: 'vendor-gsap', test: /node_modules[\\/]gsap[\\/]/, priority: 20 },
+            { name: 'vendor-lenis', test: /node_modules[\\/]lenis[\\/]/, priority: 20 },
+          ],
         },
       },
     },
